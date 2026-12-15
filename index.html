@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>够级记牌器 · 多乐四副 / 完整四副 / 六副牌</title>
+    <style>
+      :root {
+        --bg: #f6f6f9;
+        --surface: #ffffff;
+        --surface-2: #f1f0f7;
+        --ink: #26232e;
+        --ink-soft: #6f6a80;
+        --line: #e0deeb;
+        --purple: #7a68d6;
+        --purple-deep: #5f4fc4;
+        --purple-soft: #efeaff;
+        --purple-ink: #ffffff;
+        --green-btn: #93e68c;
+        --green-btn-deep: #74d96c;
+        --green-ink: #1c441a;
+        --red: #c0392b;
+        --hl-bg: #fff2bf;
+        --hl-line: #dfae00;
+        --hl-ink: #7a5b00;
+        --shadow: 0 1px 2px rgba(38, 30, 90, .06), 0 4px 14px rgba(38, 30, 90, .05);
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16131f;
+          --surface: #221e31;
+          --surface-2: #2b2740;
+          --ink: #f0edfa;
+          --ink-soft: #a79fc2;
+          --line: #3b3554;
+          --purple: #9a8cff;
+          --purple-deep: #7a68d6;
+          --purple-soft: #322a55;
+          --purple-ink: #ffffff;
+          --green-btn: #4c9a44;
+          --green-btn-deep: #5cb354;
+          --green-ink: #eefbe9;
+          --red: #ff8a7d;
+          --hl-bg: #4a3a10;
+          --hl-line: #dfae00;
+          --hl-ink: #ffd94d;
+          --shadow: 0 1px 2px rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        min-height: 100vh;
+      }
+      button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      button:active { transform: scale(.96); }
+      button:disabled { opacity: .38; cursor: default; transform: none; }
+      input { font-family: inherit; }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 18px 14px 40px; }
+
+      /* ---------- title ---------- */
+      h1.title {
+        margin: 2px 0 14px; text-align: center;
+        font-size: 27px; font-weight: 900; letter-spacing: .02em; color: var(--purple-deep);
+      }
+      @media (prefers-color-scheme: dark) { h1.title { color: var(--purple); } }
+
+      /* ---------- mode switch ---------- */
+      .mode-switch {
+        display: flex; gap: 4px; max-width: 560px; margin: 0 auto 14px;
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: 4px;
+      }
+      .mode-btn {
+        flex: 1; border: 0; border-radius: 9px; background: transparent; color: var(--ink-soft);
+        min-height: 52px; padding: 7px 6px 6px; position: relative;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      }
+      .mode-btn .m-name { font-size: 15px; font-weight: 900; line-height: 1.2; }
+      .mode-btn .m-sub { font-size: 11.5px; font-weight: 500; line-height: 1.25; }
+      .mode-btn[aria-pressed="true"] {
+        background: var(--purple); color: var(--purple-ink); box-shadow: var(--shadow);
+      }
+      .mode-btn .has-record {
+        display: none; position: absolute; top: 6px; right: 8px;
+        font-size: 10px; font-weight: 700; line-height: 1;
+        color: var(--hl-ink); background: var(--hl-bg);
+        border: 1px solid var(--hl-line); border-radius: 99px; padding: 3px 6px;
+      }
+      .mode-btn.recorded .has-record { display: block; }
+      .mode-btn[aria-pressed="true"].recorded .has-record { display: none; }
+
+      /* ---------- top controls ---------- */
+      .topbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .pbtn {
+        border: 0; border-radius: 8px; background: var(--purple); color: var(--purple-ink);
+        min-height: 42px; padding: 0 18px; font-size: 14.5px; font-weight: 700;
+        box-shadow: var(--shadow);
+      }
+      .pbtn.armed { background: var(--red); }
+      .pbtn.toggle { background: var(--surface); color: var(--purple-deep); border: 1.5px solid var(--purple); box-shadow: none; }
+      @media (prefers-color-scheme: dark) { .pbtn.toggle { color: var(--purple); } }
+      .pbtn.toggle[aria-pressed="true"] { background: var(--purple); color: var(--purple-ink); }
+      .pbtn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+      .spacer { flex: 1; }
+
+      /* ---------- stats ---------- */
+      .stats {
+        margin-top: 14px; background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 16px 12px 13px;
+        display: flex; justify-content: center; gap: 56px; flex-wrap: wrap; text-align: center;
+      }
+      .stats .lbl { font-size: 13.5px; color: var(--ink-soft); }
+      .stats .num { font-size: 26px; font-weight: 900; color: var(--purple-deep); margin-top: 3px; line-height: 1.15; }
+      @media (prefers-color-scheme: dark) { .stats .num { color: var(--purple); } }
+      .stats .sub { width: 100%; font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+      .progress { height: 7px; border-radius: 99px; background: var(--line); margin-top: 10px; overflow: hidden; }
+      .progress > div { height: 100%; width: 0%; background: var(--purple); border-radius: 99px; transition: width .25s ease; }
+
+      .section-title { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--ink-soft); margin: 22px 2px 9px; }
+
+      /* ---------- opponent panels ---------- */
+      .opps { display: grid; grid-template-columns: 1fr; gap: 10px; }
+      @media (min-width: 720px) { .opps { grid-template-columns: repeat(3, 1fr); } }
+      .opp {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 13px 14px 12px; box-shadow: var(--shadow);
+      }
+      .opp h3 { margin: 0 0 10px; font-size: 16.5px; font-weight: 700; text-align: center; }
+      .opp h3 b { color: var(--purple-deep); font-size: 19px; }
+      @media (prefers-color-scheme: dark) { .opp h3 b { color: var(--purple); } }
+      .opp h3.zero b { color: var(--red); }
+      .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+      .quick button {
+        border: 0; border-radius: 7px; background: var(--purple); color: var(--purple-ink);
+        min-height: 40px; font-size: 14.5px; font-weight: 500;
+      }
+      .opp-batch { display: flex; align-items: center; gap: 7px; margin-top: 11px; flex-wrap: wrap; }
+      .opp-batch .cap { font-size: 14px; font-weight: 700; white-space: nowrap; }
+      .ninput {
+        width: 58px; min-height: 40px; border: 1px solid var(--line); border-radius: 7px;
+        background: var(--surface); color: var(--ink); font-size: 15px; text-align: center; padding: 0 4px;
+      }
+      .opp-batch .confirm {
+        border: 0; border-radius: 7px; background: var(--purple); color: var(--purple-ink);
+        min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 500;
+      }
+      .addback {
+        margin-top: 9px; border: 0; background: transparent; color: var(--ink-soft);
+        font-size: 12.5px; padding: 4px 2px; text-decoration: underline; text-underline-offset: 3px;
+      }
+      .addback:disabled { text-decoration: none; }
+
+      /* ---------- rank cards ---------- */
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+      @media (min-width: 620px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+      @media (min-width: 900px) { .grid { grid-template-columns: repeat(5, 1fr); } }
+      .card {
+        position: relative; background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 11px 10px 10px; text-align: center;
+        display: flex; flex-direction: column; gap: 7px;
+      }
+      .card .rname { font-size: 18px; font-weight: 900; line-height: 1.2; }
+      .card .rname .red { color: var(--red); }
+      .card .played-n { font-size: 17px; font-weight: 500; line-height: 1.1; }
+      .card .rem { font-size: 12px; color: var(--ink-soft); margin-top: -3px; }
+      .gbtn {
+        border: 0; border-radius: 7px; background: var(--green-btn); color: var(--green-ink);
+        min-height: 40px; font-size: 14.5px; font-weight: 500; width: 100%;
+      }
+      .gbtn:hover { background: var(--green-btn-deep); }
+      .card .batch { display: flex; gap: 6px; }
+      .card .batch .ninput { flex: 0 0 46px; width: 46px; min-height: 40px; }
+      .card .batch .gbtn { flex: 1; width: auto; line-height: 1.25; }
+      .minus1 {
+        border: 0; background: transparent; color: var(--ink-soft); font-size: 12.5px;
+        padding: 2px; text-decoration: underline; text-underline-offset: 3px;
+      }
+      .minus1:disabled { text-decoration: none; }
+      .card .done-badge {
+        display: none; position: absolute; top: 7px; right: 7px;
+        font-size: 10px; font-weight: 700; letter-spacing: .05em;
+        color: var(--hl-ink); background: var(--hl-bg);
+        border: 1px solid var(--hl-line); border-radius: 99px; padding: 2px 7px;
+      }
+      .card.done .done-badge { display: block; }
+      .grid.hl-on .card.done { background: var(--hl-bg); border-color: var(--hl-line); }
+      .grid.hl-on .card.done .rem { color: var(--hl-ink); }
+      .card.flash { animation: flash .3s ease; }
+      @keyframes flash { 0% { background: var(--purple-soft); } 100% { background: var(--surface); } }
+      .grid.hl-on .card.done.flash { animation: none; }
+      @media (prefers-reduced-motion: reduce) {
+        .card { animation: none; }
+        .progress > div { transition: none; }
+        button:active { transform: none; }
+      }
+
+      /* ---------- history ---------- */
+      .history { display: flex; gap: 6px; flex-wrap: wrap; min-height: 30px; align-items: center; }
+      .chip {
+        background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);
+        border-radius: 99px; padding: 5px 12px; font-size: 13px; font-weight: 500;
+      }
+      .chip b { color: var(--purple-deep); }
+      @media (prefers-color-scheme: dark) { .chip b { color: var(--purple); } }
+      .history .empty { font-size: 13px; color: var(--ink-soft); }
+
+      /* ---------- notes ---------- */
+      .notes {
+        margin-top: 22px; background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+        font-size: 13.5px; line-height: 1.85; color: var(--ink-soft);
+      }
+      .notes b { color: var(--ink); }
+      .notes .row { display: flex; gap: 8px; }
+      .notes .dot { color: var(--purple); font-weight: 900; }
+      footer { margin-top: 18px; text-align: center; font-size: 12px; color: var(--ink-soft); line-height: 1.7; }
+
+      /* ---------- switch confirm ---------- */
+      .overlay {
+        display: none; position: fixed; inset: 0; z-index: 50;
+        background: rgba(22, 18, 40, .52);
+        align-items: center; justify-content: center;
+        padding: 20px 16px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .overlay.open { display: flex; }
+      .dialog {
+        width: 100%; max-width: 380px; background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+        padding: 20px 18px 16px;
+      }
+      .dialog h2 { margin: 0 0 8px; font-size: 18px; font-weight: 900; }
+      .dialog p { margin: 0; font-size: 14px; line-height: 1.75; color: var(--ink-soft); }
+      .dialog .actions { display: flex; gap: 9px; margin-top: 18px; }
+      .dialog .actions button {
+        flex: 1; min-height: 46px; border-radius: 9px; font-size: 15px; font-weight: 700;
+      }
+      .dialog .cancel { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+      .dialog .go { background: var(--purple); color: var(--purple-ink); border: 0; }
+
+      /* ---------- activation gate ---------- */
+      body.locked main.wrap { visibility: hidden; }
+      .act-overlay { position: fixed; inset: 0; z-index: 999; display: none; align-items: center; justify-content: center; padding: 18px; background: var(--bg); }
+      body.locked .act-overlay { display: flex; }
+      .act-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 26px 22px 22px; }
+      .act-card h2 { margin: 0 0 6px; text-align: center; font-size: 22px; font-weight: 900; color: var(--purple-deep); }
+      @media (prefers-color-scheme: dark) { .act-card h2 { color: var(--purple); } }
+      .act-card .act-sub { margin: 0 0 18px; text-align: center; font-size: 13px; line-height: 1.7; color: var(--ink-soft); }
+      .act-card label { display: block; margin: 12px 0 6px; font-size: 13px; font-weight: 700; }
+      .act-card input { width: 100%; min-height: 48px; padding: 10px 12px; font-size: 16px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; outline: none; }
+      .act-card input:focus { border-color: var(--purple); }
+      #actCode { text-transform: uppercase; letter-spacing: .08em; font-weight: 700; text-align: center; }
+      .act-err { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.6; color: var(--red); background: var(--surface-2); border: 1px solid var(--red); }
+      .act-btn { width: 100%; min-height: 50px; margin-top: 18px; border: 0; border-radius: 10px; background: var(--purple); color: var(--purple-ink); font-size: 16px; font-weight: 900; }
+      .act-tip { margin-top: 14px; font-size: 12px; line-height: 1.7; color: var(--ink-soft); text-align: center; }
+      .wm { position: fixed; left: 10px; bottom: 8px; z-index: 50; font-size: 11px; color: var(--ink-soft); opacity: .55; pointer-events: none; max-width: 70vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      body.locked .wm, body.locked .act-manage { display: none; }
+      .act-manage { position: fixed; right: 10px; bottom: 8px; z-index: 60; }
+      .act-manage > button { min-height: 30px; padding: 4px 10px; font-size: 12px; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; opacity: .75; }
+      .act-menu { display: none; position: absolute; right: 0; bottom: 38px; min-width: 190px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+      .act-menu.open { display: block; }
+      .act-menu .act-info { padding: 6px 8px; font-size: 12px; line-height: 1.7; color: var(--ink-soft); word-break: break-all; }
+      .act-menu button { width: 100%; min-height: 40px; margin-top: 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); color: var(--ink); font-size: 14px; font-weight: 700; }
+    </style>
+  </head>
+  <body class="locked">
+
+    <!-- 激活 -->
+    <div class="act-overlay" id="actOverlay">
+      <div class="act-card">
+        <h2>够级记牌器</h2>
+        <p class="act-sub">多乐四副 198 · 完整四副 216 · 六副带鹰 306<br />首次使用请输入卖家发给你的激活码</p>
+        <label for="actCode">激活码</label>
+        <input id="actCode" type="text" placeholder="GJ-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <div class="act-err" id="actErr" role="alert"></div>
+        <button type="button" class="act-btn" id="actBtn">激活并开始使用</button>
+        <p class="act-tip">一个激活码供一位买家使用，请勿转借或转卖。<br />没有激活码或激活失败，请联系卖家。</p>
+      </div>
+    </div>
+    <div class="wm" id="actWatermark"></div>
+    <div class="act-manage">
+      <div class="act-menu" id="actMenu">
+        <div class="act-info" id="actInfo"></div>
+        <button type="button" id="actLogout">退出激活 / 换码</button>
+      </div>
+      <button type="button" id="actManageBtn" aria-label="激活管理">激活管理</button>
+    </div>
+    <main class="wrap">
+      <h1 class="title" id="pageTitle">六副牌记牌器（带🦅）</h1>
+
+      <!-- 模式切换 -->
+      <div class="mode-switch" role="group" aria-label="选择牌副模式">
+        <button type="button" class="mode-btn" id="modeDuole" data-mode="duole" aria-pressed="false">
+          <span class="m-name">多乐四副</span>
+          <span class="m-sub">198 张 · 每人 33 张</span>
+          <span class="has-record">有记录</span>
+        </button>
+        <button type="button" class="mode-btn" id="modeFour" data-mode="four" aria-pressed="false">
+          <span class="m-name">完整四副</span>
+          <span class="m-sub">216 张 · 每人 36 张</span>
+          <span class="has-record">有记录</span>
+        </button>
+        <button type="button" class="mode-btn" id="modeSix" data-mode="six" aria-pressed="true">
+          <span class="m-name">六副带鹰</span>
+          <span class="m-sub">306 张 · 每人 51 张</span>
+          <span class="has-record">有记录</span>
+        </button>
+      </div>
+
+      <!-- 顶部操作 -->
+      <div class="topbar">
+        <button type="button" class="pbtn" id="resetBtn">重置本模式</button>
+        <div class="spacer"></div>
+        <button type="button" class="pbtn ghost" id="undoBtn" disabled>↩ 撤销</button>
+        <button type="button" class="pbtn toggle" id="hlBtn" aria-pressed="true">高亮已出完的牌</button>
+      </div>
+
+      <!-- 总数统计 -->
+      <div class="stats" aria-live="polite">
+        <div>
+          <div class="lbl">已出牌总数</div>
+          <div class="num" id="playedTotal">0</div>
+        </div>
+        <div>
+          <div class="lbl">剩余未出总数</div>
+          <div class="num" id="remainTotal">306</div>
+        </div>
+        <div class="sub">对头三家剩余合计 <span id="oppTotal">153</span> 张 · 自己和队友的牌不计入</div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="出牌进度" aria-valuemin="0" aria-valuemax="306" aria-valuenow="0" id="progressBar"><div id="progressFill"></div></div>
+
+      <!-- 对头三家剩余 -->
+      <h2 class="section-title">对头三家 · 剩余张数</h2>
+      <div class="opps" id="opps"></div>
+
+      <!-- 点位记牌 -->
+      <h2 class="section-title">点位记牌 · 数字为已出张数</h2>
+      <div class="grid hl-on" id="grid"></div>
+
+      <!-- 记录 -->
+      <h2 class="section-title">最近记录</h2>
+      <div class="history" id="history"><span class="empty">还没有记录，谁出牌就点对应的牌。</span></div>
+
+      <!-- 说明 -->
+      <div class="notes">
+        <div class="row"><span class="dot">◆</span><span id="specNote"><b>规格：</b>六副牌带鹰，每副 51 张（去掉 3、每副 1 张鹰），共 306 张，6 人每家 51 张。鹰、大王、小王各 6 张，其余点位各 24 张。</span></div>
+        <div class="row"><span class="dot">◆</span><span><b>记法：</b>对头出牌，先在上方点他那家的「减 N」扣掉张数，再在下方点位卡上「加一」或填数量「批量加」记下出了什么牌；记错了用卡片下方的「减一纠错」、面板里的「加回 1 张」或顶部「撤销」改回来。</span></div>
+        <div class="row"><span class="dot">◆</span><span id="watchNote"><b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。三种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。</span></div>
+      </div>
+
+      <footer id="pageFooter">手动记牌 · 六副牌带鹰 / 共 306 张（鹰、大小王各 6 张，其余每点 24 张）</footer>
+    </main>
+
+    <!-- 切换确认 -->
+    <div class="overlay" id="switchOverlay">
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="switchTitle" aria-describedby="switchDesc">
+        <h2 id="switchTitle">切换模式？</h2>
+        <p id="switchDesc"></p>
+        <div class="actions">
+          <button type="button" class="cancel" id="switchCancel">取消</button>
+          <button type="button" class="go" id="switchGo">确认切换</button>
+        </div>
+      </div>
+    </div>
+
+
+    <script>
+      // ===== 激活验证（轻档防倒卖）=====
+      // 页面内只存激活码的 SHA-256 哈希，不存明文码。
+      // 说明：静态页面验证防普通转借/倒卖，防不住懂技术的人改页面，卖家须知。
+      var ACT_HASHES = new Set(["9ab8899b542a9ac4e75e41b0bcd89f605050c2f5179b68479fb5371ea4c55deb", "354f60e99c17730989b008c809125267cd65e3dfb0558931de129578f35c94d6", "d3b20cf408f71dc5a2d827134d7471f8d6cf51b337c38821a456a228c321f576", "048b519226290ea379a6636fac87fac4bbf6d6f7f601e3dfe1d73d01c79fd54b", "8e9e1f41cdb8299e514536f9b5e7789213b59e25c1612fcf58b234db2eda4232", "d2ce8b862744506b9c5c217e07f984801a8fa9df035ef86132d250166ba88ade", "f8226259b61e7b8f5d32263fddd5e65a76124678f48745f48def98ab089119ad", "6b7d60ef022ed75d0ad04861ff32f1e698b9861bcb4b568ca59525d7a4d60dab", "b721ac3ef0854506c302ab7b9ebf53b1a7238ce55f4a8181bda9562286ca6dc9", "faa16dca0fd49becbd43b5779149946080b7f7de187e8af8482e00d995391a9e", "0c5b028ca4aa1ff47637d99a391781369aa7f2eb8634ca2db9132ff6582c8224", "9bd2632d6971e7bd0b527c43deb874d972ba4d9d11b439a4d86d831941395607", "ffafcc2c3dcf4f9934f65d304a1b0c46aade2dac577c3083b0243f57996b8836", "0762da105b5734d005784cab1502aa1fabc6578a8af93689008082e4753a7147", "e0db5d7b958a89a4f3361f1cf6baf5f2577a0cade6dbbc213f84168dfa837659", "b7527a033d83c2e65941ba6a34a049222d2d6847f46b4be92d5a8a055efc7a1d", "bf69e505b8c760cd2d92f54bc130bd3ae3bda65a387719af80147fa133996c0e", "290e69525e63d80231c6c7e187722e8adf89a11728f55c01e63760e6ffeae6f5", "a77b5b636ceb7de4340c4d466e0058e005bab1df37682ab3c9256c9f18731c5f", "3341ac13cfa66fa895bc3ef4f1f47f8dcd57ab224a323512eaeec2d9fe7903a7", "2d6fa6a0abf58f57ef7cbf15f0ee46a901aa2d1de8822df86a2266fb89f25e72", "41286a6af65d8c2de2ed354f74c0f0810ddd8ab08d8d7bcd1b524c720335fcb0", "8f7778f0fa8c6de257bc54c793133cbe716ca73489e238645e7ab42c36e3d873", "4c404e6e73d6cba4c6568bc521c85265810c2f22ad1fc5e8ccc2bc2c1bfcba0e", "118b53232b1e65b6c43229f4f97d1799d8723c3e524c0a95445eec19965c4137", "acd891ca57779336c51667bf0a123085bf9b870456a40593300427bd86bc67ce", "32a2d972354adb85d474b2136d2c1ae2e09a1d8edbd3a8ba26e9a946bab30e4b", "28c782c9101560bd25767cbb0a9e9c94816759fb2be9dc90da8319aa644d229e", "c68956c5977d8ab8e5e08449bceac8d01600174a37c9b6327ebc0b7407edc92b", "b03dfcc831a43ebfc4184bbcbd9e32d9283846fd4bd9e8f5120b23618f765e7d", "799097897112c64147a73aab8ed1a98c84966284fc6ac4b0220dd1cb2318f45d", "ce1efbab10c40e1c0164fe6f465a31637065d45d32a9d57865e5391a39f98d0d", "c5d982303fc83b9df0096ff3225a745e5b2c9d27a567b3ff346eed9cdc8bbf7b", "64b043ec9e2fcb639346062a8a2187264ca9636c864d8456614d6b98a33a24b2", "3074effb29ac36e421970c96687c8a01e21277e69315d76c1f6114715e27a73f", "90b10ed170974373f0e21ad7e8ee1bf0470a2a2cf512c472d937d9fbf5804eed", "a03fce1d0e3ccfb74528f1e25d3214c902b775b9b0df55d6c397c8ae5504527d", "3d61e876a208d23360c9fbbff46842877c9278a2f8532c4962266ec3b2f13630", "45c1878b51ad551666f60b063b8f3012ff3b5f8f9f1c8f1d7fdba06d826e9b32", "1581d6b5a18cca600185bc84a942d1ac8cd0600d37f676f9bc10749431899473", "dce1dc38f74e989fc8e6d808fd3f542de1599e16cd2873ce47be8b4ac52df383", "916af92849a8675dad258e3eba15b55b19263c167c8d3018fefe62fdacf91fe6", "b2cecd372a997524bbae92bcab43d162d06cba627b32c69d6287941aa38f4353", "09ba14da2c2c4177475776fffd70e5a494ea6a52b317e6b4538760baf6cdf24f", "579bc37e69ccd2a54068f6de97879a74311de773192a7d04f68c78a9fb16589e", "366d3e4404b0e74f38f64a15c543a73586c0e673cd83322b24ec5639466b4ad1", "446c07036973b6228913bde7946aaf1d2eb2e911fe34fd3a8af51858b998ae3a", "7dcb13f16c960ac60d964a5c9fd95429c7c059bbd3bbac27cb62af908fe8423c", "e675e34e471aab51fa3565492e3f75ae8cac506f606cb30cbdb9553642b32886", "e5e71495187bd04ad53d6f6d9df58bc3f47ac652fb00a6a5bc1554f34ceeac4e", "c75f63bdb3d37c385e084606fef4966b8e832312b3e433f2b19f94fe637be544", "a4b6bc05e527fbced0109f49bcf612dd68e3772bde2c885ea1120e1a29310beb", "d60059c8307eb6be39ae40a9cade952ed6d58014966c904ba42f91d1eca334cf", "7a7f612026f5443cc0014c081fdfce4b23b2cef1389db3ddee458d970fee2293", "90b1db01825209245773fe12d54327c9ee9ad72791b3286de0c8b3f23519ed84", "356a777ef9b0f38432ab7d6ffcde58538d3c879ed80751ed0725b8035dea66d8", "c55acfd1b5117068c0152140af5db3f809ac6c5b47bf0e2b2ebf61fc449fe96b", "e5556bb66ebda8d05858e14f76bbb0b9701f203ca01ed6aaf29032df52d5c78b", "7196b9ef0c4439043811d144083da085491b9932c058389e6c3c44bf0dc9dd4d", "2c5c61be6cc2026600b495956e79d0391758c37b3e831ec812b1f4440df4ff00", "fa1abc68d37a15fe6a31a5e8f04d854d5e103b66eefa7db0acd8fa3548900a8a", "179e33f1a1bb423d1fec6e2da182246b39dbf7188b1a0fc5bc59bb6806a7ce3d", "b1f332d37c4be69f677ee87f9d82c3e9281e03b33aec110614d160cb324932ec", "271ae5c2882bcf85a969a0605f4a4d95699eebe3e70fe7b83f76408a716b1a54", "a86522f11f93770a3d31e3f32d3a8c5b9d82100fc6702817012af472d4e9be57", "1ce5e4f7544d361e1d523754ba15b3f2aef60b95ac0c4f618c4901138661953a", "c7a1839cf737ff8ce7f4070dd2d8a39cfaf6e88efd01e2bd486cee316b28dc03", "6de5a84712c4d5faed28ef49b1f20937e955c1a92a58fa953bd0b7d253d0f04d", "a7aa78199d3779a777ff12d0aa7708ed54c01401c00745391c5bf4fd7ae96290", "1f5db75463f509fa6f1fa34a96296b1a7f39fa3f50edf52f3484e2f1aec89c2f", "5a91b9ab72f2257e2a751c8bc8263caa1bd1b922e763a95aab878dfa1248401b", "4c89fe0d9c654a4d5845350fa3b15627f8747950e9fd0af2267c3c2b4488851d", "8889524510785c0bdd86be7f59f49395acf70fe7af4ed3313085713bb5ebc999", "fc86811614607cecce87f2bb51fa5f0182521ff5f501f573a49ab6d40c312a6f", "e179b4a176511fc7695740ce516988e070d66a427fb6066e1ab83743092cd167", "e56a90dcae33565c458b7275c0e7c05607fb236b4d3bf8b1a5a86955951b56f5", "a618c43da54825a14d673565a9424255cf4523c692fc0c99b3f06bb65f2f5959", "a00fb9ddee8903ce382a93c25a8dad17f4f9d1c2c70c13d9528777f565eb426e", "a94298eed898b3e3d2cea7b714f17b45aa64be2190d697960a213887f3b43e92", "8258eadc10dcf3277cb92b46ee7785cb36bd91d298e81c5fb30cd0139461b568", "f013c27bec17016f357eed1082ef10da94525ce9a24b3d2f3091af03db8a9818", "c3f3b109978ed60c77b1fd37ecd78b7cbbba7a6f2de96af0aa1b8bdc725e13a7", "5d06f2b214a65eb0aabdc5855c819797a96d2c5fb6c4f50799721ce08eb86937", "2a050d223b9fa4eccea80cd2df625c496495d216d732722a735cfbcb33718fdb", "d75fcba6955bd08af6b8a04efeb4e8e548024a848bd71273fd4d3c61b8eb3c01", "0403512bd83028713b720c8f81615068e5561ac9dae76e963c2adb86666aff8b", "5f101fad8d594e3aaab5324cd97116af8b73638fb6121de4439136af60fd46b1", "0c6082051a8408df37e6e5f269328f99e0b0b18928ace7f3854513864b527d7b", "2e278ba65c901cc5cc95651c911bbb996fb85aab638d3b98d726ed17e5f8d3ed", "e35461eb79806be26c32370c99fe584b452636e52074c6c8adacbd6c41d4a617", "6aa666c200785aa20c3760f1afeab504738b70a3437a00e8628f4d13fe37cac8", "f944c7eb68b2599e2fcdab891ff4655d42bcdd33b20a8a43f9d3266bcc723e35", "2530009055b5e38afa061f5661341925cc80364268632892d3171340bd512832", "658b85160ef22ac2da805560a02a00d5e400c2865a61319638cb6b150a6bafa1", "25a31f487bc2f1e49c62e8551f96f88b6bc9696f7fe1a5167f45d773e05ca426", "8fc67f059852c574a7ccde0a4afaa90d58106675bafc1383f2d37d3b54cae24e", "62e4a768a3da690d505d9761781d72b70828752481aaca5046e6598e1393d384", "95b08222bb648cf9c9fe656afa9444c4c7e0b6236b9781f70a80f2a5327696a9", "0c6e5ca63dcbf190f8723ed22b6dab3f51ec0fb63624dc04bb571b3898f23132", "a646ddbf5105ea2fdeadfc4dcbc5d8531dba768532ac200558b93387f435e5c4", "5aeebc4a6af4948168e9b641e1fc32d21ad16c11a9b29a659b2533f21454384a", "c171fee1c78c16973669e81be9153919c0a37963258209e53eb67db21d241f48", "13f44199ecdeca798eea7ba264e545c7356e23143705cc106eb77dc5a1bb77bd", "f69c5c8cf0617de311b410013af07ca1b04dcdc08d5097a0acdfe3cc18dadddc", "f235cbb5b24183d844677474a5be14ab6864d1162697e61016de5237c1415acb", "fc3ef9f94b2c61ae35b16e9f7aa355bdb11ce014a3c0142b61643d109aa0c2a2", "0c24c8525c1fbf0ad205ac74e1c379c689bf44ed1e7211a721d2364598c1e926", "5c04b176ec7de5d95d23e4a4633c903a6431a48602b39fa4cc72ec2ba55c3de4", "7b0933e05b4ec3885105e903a96f763faef9edfcbf1515b9ef5b45e80a1c8eec", "c040aa0b936f6ed07e9017ea337167ccc1dede749f21d98abf6293243d56de72", "cc2be34638eae0e23d486d48625e055e0702c445bf0f71b8d27527b408cdaf92", "970f85afe35f202c446f83f21368703d6f7160b3edf839b943fb2cc51906fb4c", "89878f8a280e485eb4de60fd13306399874d3cab0be49869cb4b540837320f94", "1a08eb9eee30e960b70e4224206a9a03c3a38a04689ee63d0fac337f83f516db", "b233c7af68090529635a3f74bd285db2c725f185810c2ea24a120b26b0126f04", "640146557b193f0c169c8fbe16becc4e4be97a6777a95aad64b8eb50d968e98e", "94c9cff7ea831069cd298de284a1717be97b89a6217d91e5be711588ad48e9b1", "ea8f9e683d5a6103ce1bca5eb528de736e88965abd2ff46db9dbe4818e5209db", "5c9f2cd1d8659d5e1aeb7bd299bcd2d1390983f0248aec22af56f06163ebb070", "c1cfc9fcae5793d9604248c9fd0ed981003816cd219a2043d5437a8147caa2db", "68af6e103c3dbf408ac9902a00632e78515ccbc7d3a2e01af53b5701c622e258", "50584fc2d5433eb5467287020d73c1c5bffaef2d4a0d67d441f2e8db0e204a46", "8bb61fb830a2eb8a3749d1dfa5c48087554779cade5c89c8edd2d7990612509d", "47134358307a6d9eb719ecf8371fe45a62da434dc5f903fff03b0b394ba9025b", "154ad50cd91263d345acde04b132f7a2bce6f8f042ab2c06b1a51e30664cfb8c", "20d3face7f1050100a340a787cffe0bf2ace350e0d2060ce6eba6bef5eee75b8", "5b7ca9de480ec049c1e512a969d1a831577a6703e01a6baa558e05a506f6c80e", "a6b90bf40793d1ccd3811de004cbee833239e1f4e91905db33f05a8e8de4da82", "e6639c8a1b18b2e34ee02e9c6b261c4ac7537fd17deec792edfd291e7dfb0066", "f333cc6bb7322a49afdd2c95aa46db5d5607271477462362b24f6ae103883f08", "7cf67972d913768b6ab5381e39128d866a50d91480109e017d6e70a2dc569c9d", "d1dfb1232e76ffcea9ee34a6ba5881c20ccc065657da965db6bc4ae43c044c7b", "1e3a17d1a6e351f57cdb427473d05531dc12eef6a21a1f1421332de2fc78fff4", "437a3d36f7bacd0137894401a339e9a7384aea0757a4c4af0dacd3307f842850", "58d2001ab12353f3166ff78252156ffb8d04d0cde2c3244d633039bb054eb9fa", "78c1d2397160257edd6e12bcea8f1a4b46665b66a3764d01e65af595c695725e", "8acf34d0edb473d827d427411b4ded1bcc68d1a0491980c69b595311d53f1a0f", "a90829056022cdd523c583ecaa53a63d02e40dcc2bdde4bc6c83d17bc5e0598e", "f4fe2422fc8e4e4c447d3544b24c2cd25c1ec00b3d92dfb4397e71fbd0f7f9e3", "1a44b83b36caf32a4fe8de112dd9a917778afa98fb6eb27e6cc84a2535746c6f", "e5f16e55c8d1b4be2b0797124205eb1dcf54d4e2c3a30095a70f25ee214368de", "e23da5088857e667d2ceb05a97ea38b83980f0f85470248e3f3f194ba985296b", "a01635e7d562d27a10c3857597e2962ff3c4cd2fd31d76e94fe3050e07723fb6", "f0a71f449f57904a33ab1a8501c5896ffad7e8b4968e9a0b844a5ba1c6f75ba3", "c750cbf0945c722134e11f6a09aecdc047727aadf6d9570d8864724f9d978a12", "853777416bb6193f6a247c2c753b89d851a3ae6a7e4e34c4024259ab1b30812e", "10712303e02fcd983b181ae59ff957eb8079b76867c9f06b2f7ed808461e3f91", "dac5bfafe069259ad119faf8fd8d9a069ffd53cc523406074861b6a90eaee115", "b96a18adc6ec1f4a12730d1f6b5a9cfe514b4098323c7f2538ab98bec85ade6a", "ef246cb3f4ecd1c69b669510e5e7beaadb8a31a36583a961dec2cd81bfa3ced9", "bbb97ed100897d3b515002f4ab9a3c97a37ad4043ee9236d430a5000129c76ba", "4ace5231180a08238a3f01df34bff68e5ea403b6f77f15ebd210975d481e34b4", "6dc7ad5b985e2f535733682bce44635aa85695c538d1f68649a7f5717347516d", "0ae4d49a396a82170839d2062969fc834187e907e73ab1a607e4b49dfed371d5", "adb0360a7c33141df96fd97678585772fb021bd978c9d6859aa6442f9d843141", "e67ece795340dd0c0d741054c39c1a54494e2330caac2472159e751d019a77bf", "c57ff75352089fee14b3612fc24907f5e7e55543dd11690520d8806d6558afe1", "e8df3c3ebe52e080987f9c1473395d545beb4e896ea89e85d71e40158dab660a", "e9b6ad21362f73761c6a43817474a1ec86e5a693b555a241c126494e82af536e", "b7804e0c58039d8c106ea648bc07fc39c8dc7708cbb2c84fa85bffb57e17e6a3", "d84aff40a0ee4af79e35b495be3f5ca0d3e3f1dd155bd0bf414406ec62d5eaf0", "f78dee37cf7bc10b38c97b1ae0a62689c4ab86b9e7ae46297457be30f2840f86", "56cedd0e2f406b4bcab5a418cf160fffc0ec56b1ac931d36b8d5fd25c759fe0b", "58a4396b1abf34bbbe5141ebf3f88caf4f425a8d5350c3ef7b92adacdfbdfb6d", "48ade33aa3de3b017f36a593ab721f0a728c2fd25ec10ac225a59ef2387684de", "5ce07d8b5f4b25fa648a17c79887c5f79afe6147cd35c0a26a31612104e2d790", "c75ace144410312bfb73d9429370e1761a8a2cf4bf2085b534d1c29f6378b975", "79977b21fdb25efe1843457184b125cd453426d34e5f0d0d409af04c48f6ee46", "2e88fa96760d32dcaf654d47875023bfd9b0ace3ab9d6c5750b67a04b18d2795", "40d98cf41463733ee37bd5e5a6f011ba4762240f0e27fc94846aa8da4195ea95", "8260345b816043c16ffce9b3088ad23515b9c5a0115e0f713b84b5fd868dc08f", "bdc2ef5f260894b2d3bdc01b9bba396ee926adcfc1af6423ccd6b3e6f4c3f842", "923c9181da522d652f48d41a0d88cd72970a43915c34c3815a3342825e0e8f49", "0a42ad63ed694eb7a0f0dc91cc874c94e2b3f029371b6cb2b26e0e9fc5dc571d", "96a51163954325313092fed52b6940e55125918b5661a99345be3ac99c9cb93b", "4898b262f593bba4370965241ffa7a744d18574fff68a45fda3f6807f46717ae", "0f978d6ddb55c9711c8df5c532ac6db762fb5bc2e330ef57d5e54578cb92f5df", "7adb4d5fc8b3cb14707a83d62134aea9387eba41e5e95468c14dcd94d1bb89e8", "94fc315ab0d1bc50da99d470bcb974615eebde479f1ab5b1ed7dda9128454262", "688981aa740139f4f7bd161290461f3b219a5d9f42910fe760fe45e43c0e9152", "ba12d2bdee7758492077d0eb74deaf5fac00306f37eeeebed3ff8806805d633a", "51bf5bb43f8264da25a7593bf56cd0cd580bbb380ce86548b84fbda8c4693656", "1d0dfebf96c6bcae95f469f142065bd3e02edfe11bd3f1e9057b88dcdc67eb6a", "c3a33b7ca55afbc7caf365197655aad8ba662dc3a41a1fb539f6a1010ff9083b", "6744bc3bf4f57f0ef91a2d11f1bfea590af28f3a7c0f9aeb57b5bbfafc0eac15", "5f171da392c40aa98caf6a4e2d36fe338b3376dd1e35712503a43c6e7e5f90ec", "6627f751794e6163917e6bc27b6c049f3ba8bdf928867af696fcfac6f0541496", "6e729a4f7763aabd7bf2684a379245852b93015077e023718e9e1aa13d01a4c2", "2776f2a9c3d6595fbc0712fd1c0650e474bc20d569055a5cc81169ed06e4cf44", "624120db1fb1d324cb8ddfd96a21389b23da562a91cf37929899f819f1bb8f48", "10b62f1c0a7ea8b3b5a8c89c4b9bccedca6132d56836cee7c54b00eac9849d83", "c2c5e43f2653ede1a2909a3f651026669870ee2da73fcbd91e32d529a00b59c1", "359958ca0bab71089b0fb74bb42167bc42760bacb182341c02a7a6e4cf92bd13", "967c6b8e60dbe437481dc5fdc58edc9afff14bc9bfe8fa668831bbdee596cf92", "abd0b9e3941dec4c859269716d83fb76e9fd537ffbcfe29c61e7a3bff94b1412", "09f2f9a43ba07d5e973acbd10c82398002f5714c03582f6732db3ba1911bcbef", "bc9860de4a71e2674fceb19a5c5d190f6f096021ff4f0a30a478cbb076dac608", "915918bae4147db5a1d9ca57986ff19987c1b62f0267d0743204e3fcfa779de5", "e9e902c285765b07853825bd868c4365f6f15764f16067750ac588ed353bf4a8", "9326bdd16291d9f7f5600fe5feb386f4efe27ba8a91427fbf114084fc01b6534"]);
+      var ACT_KEY = 'gouji-activation-v1';
+      function sha256(ascii) {
+        function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+        var mathPow = Math.pow, maxWord = mathPow(2, 32), result = '';
+        var words = [], asciiBitLength = ascii.length * 8;
+        var hash = sha256.h = sha256.h || [], k = sha256.k = sha256.k || [];
+        var primeCounter = k.length, isComposite = {};
+        for (var candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (var i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
+            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
+        ascii += '\x80';
+        while (ascii.length % 64 - 56) ascii += '\x00';
+        for (i = 0; i < ascii.length; i++) {
+          var j = ascii.charCodeAt(i);
+          if (j >> 8) return sha256(unescape(encodeURIComponent(ascii)));
+          words[i >> 2] |= j << ((3 - i) % 4) * 8;
+        }
+        words[words.length] = ((asciiBitLength / maxWord) | 0);
+        words[words.length] = asciiBitLength;
+        for (j = 0; j < words.length;) {
+          var w = words.slice(j, j += 16), oldHash = hash;
+          hash = hash.slice(0, 8);
+          for (i = 0; i < 64; i++) {
+            var w15 = w[i - 15], w2 = w[i - 2];
+            var a = hash[0], e = hash[4];
+            var temp1 = hash[7]
+              + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25))
+              + ((e & hash[5]) ^ ((~e) & hash[6]))
+              + k[i]
+              + (w[i] = (i < 16) ? w[i] : (
+                  w[i - 16]
+                  + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3))
+                  + w[i - 7]
+                  + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))
+                ) | 0);
+            var temp2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22))
+              + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+            hash = [(temp1 + temp2) | 0].concat(hash);
+            hash[4] = (hash[4] + temp1) | 0;
+          }
+          for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+        for (i = 0; i < 8; i++) {
+          for (j = 3; j + 1; j--) {
+            var b = (hash[i] >> (j * 8)) & 255;
+            result += ((b < 16) ? '0' : '') + b.toString(16);
+          }
+        }
+        return result;
+      }
+      function normalizeCode(raw) {
+        var s = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (s.length === 10 && s.slice(0, 2) === 'GJ') return 'GJ-' + s.slice(2, 6) + '-' + s.slice(6, 10);
+        return String(raw || '').trim().toUpperCase();
+      }
+      function actSuffix(code) { return code ? code.slice(-4) : ''; }
+      function showActivated(rec) {
+        document.body.classList.remove('locked');
+        var label = '授权码尾号 ' + rec.suffix;
+        document.getElementById('actWatermark').textContent = label;
+        document.getElementById('actInfo').textContent = '已激活：' + label;
+      }
+      function tryActivate() {
+        var code = normalizeCode(document.getElementById('actCode').value);
+        var err = document.getElementById('actErr');
+        if (!/^GJ-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+          err.textContent = '激活码格式不对，应为 GJ-XXXX-XXXX，请检查后重新输入。';
+          err.style.display = 'block'; return;
+        }
+        var h = sha256(code);
+        if (!ACT_HASHES.has(h)) {
+          err.textContent = '激活码不正确，请核对卖家发给你的激活码（注意不要把 0 和 O、1 和 I 弄混）。仍不行请联系卖家。';
+          err.style.display = 'block'; return;
+        }
+        err.style.display = 'none';
+        var rec = { hash: h, suffix: actSuffix(code), activatedAt: new Date().toISOString() };
+        try { window.localStorage.setItem(ACT_KEY, JSON.stringify(rec)); } catch (e) {}
+        showActivated(rec);
+      }
+      (function initActivation() {
+        var rec = null;
+        try { rec = JSON.parse(window.localStorage.getItem(ACT_KEY) || 'null'); } catch (e) {}
+        if (rec && rec.hash && ACT_HASHES.has(rec.hash)) showActivated(rec);
+        document.getElementById('actBtn').addEventListener('click', tryActivate);
+        document.getElementById('actCode').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') tryActivate(); });
+        document.getElementById('actManageBtn').addEventListener('click', function () {
+          document.getElementById('actMenu').classList.toggle('open');
+        });
+        document.getElementById('actLogout').addEventListener('click', function () {
+          if (!window.confirm('退出激活后需要重新输入激活码才能使用，确定退出吗？')) return;
+          try { window.localStorage.removeItem(ACT_KEY); } catch (e) {}
+          document.getElementById('actMenu').classList.remove('open');
+          document.getElementById('actWatermark').textContent = '';
+          document.body.classList.add('locked');
+        });
+      })();
+    </script>
+    <script>
+      // 多乐四副：共 198 张，6 人每人 33 张，无鹰；六3八4（3 只留 6 张、4 只留 8 张），其余点位各 16 张，大小王各 4 张。
+      // 完整四副：共 216 张，6 人每人 36 张，无鹰；大王 / 小王各 4 张，2–3 共 13 个点位各 16 张。
+      // 六副牌带鹰：每副 51 张（无 3，每副 1 张鹰），共 306 张，6 人每人 51 张；
+      // 鹰 / 大王 / 小王各 6 张，2–4 共 12 个点位各 24 张。
+      function pointRanks(total, includeThree, overrides) {
+        var labels = ['2', 'A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4'];
+        if (includeThree) labels.push('3');
+        return labels.map(function (label) {
+          var t = overrides && overrides[label] != null ? overrides[label] : total;
+          return { id: label, label: label, total: t };
+        });
+      }
+      var MODES = {
+        duole: {
+          id: 'duole', name: '多乐四副', title: '多乐四副记牌器（198 张）',
+          totalCards: 198, oppStart: 33,
+          ranks: [
+            { id: 'bj', label: '大王', total: 4, red: true },
+            { id: 'sj', label: '小王', total: 4 }
+          ].concat(pointRanks(16, true, { '4': 8, '3': 6 })),
+          spec: '<b>规格：</b>多乐四副无鹰，共 198 张，6 人每家 33 张。六3八4：3 只留 6 张、4 只留 8 张；大王、小王各 4 张，其余点位各 16 张。',
+          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。三种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+          footer: '手动记牌 · 多乐四副 / 共 198 张（六3八4，大小王各 4 张，其余每点 16 张）'
+        },
+        four: {
+          id: 'four', name: '完整四副', title: '完整四副记牌器（216 张）',
+          totalCards: 216, oppStart: 36,
+          ranks: [
+            { id: 'bj', label: '大王', total: 4, red: true },
+            { id: 'sj', label: '小王', total: 4 }
+          ].concat(pointRanks(16, true)),
+          spec: '<b>规格：</b>完整四副无鹰，共 216 张，6 人每家 36 张。大王、小王各 4 张，其余点位（含 3）各 16 张。',
+          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。三种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+          footer: '手动记牌 · 完整四副 / 共 216 张（大小王各 4 张，其余每点 16 张）'
+        },
+        six: {
+          id: 'six', name: '六副牌（带鹰）', title: '六副牌记牌器（带🦅）',
+          totalCards: 306, oppStart: 51,
+          ranks: [
+            { id: 'ying', label: '鹰', total: 6, eagle: true },
+            { id: 'bj', label: '大王', total: 6, red: true },
+            { id: 'sj', label: '小王', total: 6 }
+          ].concat(pointRanks(24, false)),
+          spec: '<b>规格：</b>六副牌带鹰，每副 51 张（去掉 3、每副 1 张鹰），共 306 张，6 人每家 51 张。鹰、大王、小王各 6 张，其余点位各 24 张。',
+          watch: '<b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。三种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+          footer: '手动记牌 · 六副牌带鹰 / 共 306 张（鹰、大小王各 6 张，其余每点 24 张）'
+        }
+      };
+      var OPPS = [
+        { id: 'shang', label: '上家' },
+        { id: 'dui',   label: '对家' },
+        { id: 'xia',   label: '下家' }
+      ];
+
+      // 三种模式各自一份记录，切换只换当前指针，互不覆盖；
+      // 每次操作都直接写进当前模式的记录，切走再切回来还在。
+      function freshState(mode) {
+        var played = {}, oppRemain = {};
+        mode.ranks.forEach(function (r) { played[r.id] = 0; });
+        OPPS.forEach(function (o) { oppRemain[o.id] = mode.oppStart; });
+        return { played: played, oppRemain: oppRemain, log: [] };
+      }
+      var states = { duole: freshState(MODES.duole), four: freshState(MODES.four), six: freshState(MODES.six) };
+      var current = 'six';
+      var highlight = true;
+
+      // 自动保存：三种模式记录、当前模式和高亮开关都存在本机浏览器，
+      // 刷新或误关后重新打开自动恢复；存不了（隐私模式等）时退化为本次打开期间记录。
+      var SAVE_KEY = 'gouji-counter-four-six-v1';
+      function clampInt(v, lo, hi, fallback) {
+        v = parseInt(v, 10);
+        if (isNaN(v)) return fallback;
+        return Math.max(lo, Math.min(hi, v));
+      }
+      function restoreState(modeId, saved) {
+        var m = MODES[modeId], s = freshState(m);
+        if (!saved || typeof saved !== 'object') return s;
+        if (saved.played && typeof saved.played === 'object') {
+          m.ranks.forEach(function (r) {
+            s.played[r.id] = clampInt(saved.played[r.id], 0, r.total, 0);
+          });
+        }
+        if (saved.oppRemain && typeof saved.oppRemain === 'object') {
+          OPPS.forEach(function (o) {
+            s.oppRemain[o.id] = clampInt(saved.oppRemain[o.id], 0, m.oppStart, m.oppStart);
+          });
+        }
+        if (Array.isArray(saved.log)) {
+          s.log = saved.log.filter(function (h) {
+            if (!h || typeof h !== 'object' || !isFinite(h.n) || h.n === 0) return false;
+            if (h.kind === 'rank') return m.ranks.some(function (r) { return r.id === h.id; });
+            if (h.kind === 'opp') return OPPS.some(function (o) { return o.id === h.id; });
+            return false;
+          }).slice(0, 80).map(function (h) {
+            return { kind: h.kind, id: h.id, n: clampInt(h.n, -m.totalCards, m.totalCards, 0) };
+          }).filter(function (h) { return h.n !== 0; });
+        }
+        return s;
+      }
+      function loadSaved() {
+        try {
+          var raw = window.localStorage.getItem(SAVE_KEY);
+          if (!raw) return;
+          var data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') return;
+          states.duole = restoreState('duole', data.states && data.states.duole);
+          states.four = restoreState('four', data.states && data.states.four);
+          states.six = restoreState('six', data.states && data.states.six);
+          if (data.current === 'duole' || data.current === 'four' || data.current === 'six') current = data.current;
+          if (typeof data.highlight === 'boolean') highlight = data.highlight;
+        } catch (e) { /* 读取失败就用空白记录，不挡使用 */ }
+      }
+      function saveNow() {
+        try {
+          window.localStorage.setItem(SAVE_KEY, JSON.stringify({
+            states: states, current: current, highlight: highlight
+          }));
+        } catch (e) { /* 存不了时退化为本次打开期间记录 */ }
+      }
+      loadSaved();
+
+      function mode() { return MODES[current]; }
+      function state() { return states[current]; }
+      function hasRecord(modeId) {
+        var m = MODES[modeId], s = states[modeId];
+        for (var i = 0; i < m.ranks.length; i++) if (s.played[m.ranks[i].id] > 0) return true;
+        for (var j = 0; j < OPPS.length; j++) if (s.oppRemain[OPPS[j].id] !== m.oppStart) return true;
+        return false;
+      }
+
+      var grid = document.getElementById('grid');
+      var oppsEl = document.getElementById('opps');
+      var historyEl = document.getElementById('history');
+      var undoBtn = document.getElementById('undoBtn');
+      var resetBtn = document.getElementById('resetBtn');
+      var hlBtn = document.getElementById('hlBtn');
+      var titleEl = document.getElementById('pageTitle');
+      var specEl = document.getElementById('specNote');
+      var watchEl = document.getElementById('watchNote');
+      var footerEl = document.getElementById('pageFooter');
+      var playedTotalEl = document.getElementById('playedTotal');
+      var remainTotalEl = document.getElementById('remainTotal');
+      var oppTotalEl = document.getElementById('oppTotal');
+      var progressFill = document.getElementById('progressFill');
+      var progressBar = document.getElementById('progressBar');
+      var modeBtns = {
+        duole: document.getElementById('modeDuole'),
+        four: document.getElementById('modeFour'),
+        six: document.getElementById('modeSix')
+      };
+      var overlay = document.getElementById('switchOverlay');
+      var switchDesc = document.getElementById('switchDesc');
+      var switchCancel = document.getElementById('switchCancel');
+      var switchGo = document.getElementById('switchGo');
+
+      var cardEls = {}, oppEls = {};
+
+      function rankById(id) {
+        var ranks = mode().ranks;
+        for (var i = 0; i < ranks.length; i++) if (ranks[i].id === id) return ranks[i];
+        return null;
+      }
+      function oppById(id) {
+        for (var i = 0; i < OPPS.length; i++) if (OPPS[i].id === id) return OPPS[i];
+        return null;
+      }
+      function remainOf(r) { return r.total - (state().played[r.id] || 0); }
+      function readNum(input, fallback) {
+        var v = parseInt(input.value, 10);
+        if (isNaN(v) || v < 1) return fallback;
+        return v;
+      }
+      function pushLog(entry) {
+        var log = state().log;
+        log.unshift(entry);
+        if (log.length > 80) log.pop();
+      }
+
+      /* ---------- 点位增减 ---------- */
+      function addRank(id, n, card) {
+        var r = rankById(id);
+        var can = Math.min(n, remainOf(r));
+        if (can <= 0) { flash(card); return; }
+        state().played[id] += can;
+        pushLog({ kind: 'rank', id: id, n: can });
+        flash(card);
+        render();
+      }
+      function subRank(id, n) {
+        var can = Math.min(n, state().played[id] || 0);
+        if (can <= 0) return;
+        state().played[id] -= can;
+        pushLog({ kind: 'rank', id: id, n: -can });
+        render();
+      }
+
+      /* ---------- 对头增减 ---------- */
+      function oppMinus(id, n) {
+        var can = Math.min(n, state().oppRemain[id] || 0);
+        if (can <= 0) return;
+        state().oppRemain[id] -= can;
+        pushLog({ kind: 'opp', id: id, n: -can });
+        render();
+      }
+      function oppAddBack(id, n) {
+        var can = Math.min(n, mode().oppStart - (state().oppRemain[id] || 0));
+        if (can <= 0) return;
+        state().oppRemain[id] += can;
+        pushLog({ kind: 'opp', id: id, n: can });
+        render();
+      }
+
+      function flash(card) {
+        if (!card) return;
+        card.classList.remove('flash');
+        void card.offsetWidth;
+        card.classList.add('flash');
+      }
+
+      /* ---------- 构建对头面板（按当前模式重建，数值取该模式记录） ---------- */
+      function buildOpps() {
+        oppsEl.innerHTML = '';
+        oppEls = {};
+        OPPS.forEach(function (o) {
+          var panel = document.createElement('section');
+          panel.className = 'opp';
+          panel.setAttribute('aria-label', o.label + '剩余张数');
+          var quickBtns = '';
+          for (var n = 1; n <= 8; n++) {
+            quickBtns += '<button type="button" data-minus="' + n + '">减' + n + '</button>';
+          }
+          panel.innerHTML =
+            '<h3>' + o.label + '剩余 <b>' + state().oppRemain[o.id] + '</b> 张</h3>' +
+            '<div class="quick">' + quickBtns + '</div>' +
+            '<div class="opp-batch"><span class="cap">批量减：</span>' +
+            '<input class="ninput" type="number" inputmode="numeric" min="1" max="' + mode().oppStart + '" value="1" aria-label="' + o.label + '批量减牌数量" />' +
+            '<button type="button" class="confirm">确认减牌</button></div>' +
+            '<button type="button" class="addback">加回 1 张（纠错）</button>';
+          panel.querySelectorAll('[data-minus]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              oppMinus(o.id, parseInt(btn.getAttribute('data-minus'), 10));
+            });
+          });
+          var input = panel.querySelector('.ninput');
+          panel.querySelector('.confirm').addEventListener('click', function () {
+            oppMinus(o.id, readNum(input, 1));
+          });
+          panel.querySelector('.addback').addEventListener('click', function () {
+            oppAddBack(o.id, 1);
+          });
+          oppsEl.appendChild(panel);
+          oppEls[o.id] = panel;
+        });
+      }
+
+      /* ---------- 构建点位卡（按当前模式重建，数值取该模式记录） ---------- */
+      function buildGrid() {
+        grid.innerHTML = '';
+        cardEls = {};
+        mode().ranks.forEach(function (r) {
+          var card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML =
+            '<span class="done-badge">已出完</span>' +
+            '<div class="rname">' + (r.eagle ? '🦅 ' : '') +
+            '<span class="' + (r.red ? 'red' : '') + '">' + r.label + '</span></div>' +
+            '<div class="played-n">' + (state().played[r.id] || 0) + '</div>' +
+            '<div class="rem">剩 ' + remainOf(r) + ' / ' + r.total + '</div>' +
+            '<button type="button" class="gbtn add1">加一</button>' +
+            '<div class="batch">' +
+            '<input class="ninput" type="number" inputmode="numeric" min="1" max="' + r.total + '" value="1" aria-label="' + r.label + '批量加数量" />' +
+            '<button type="button" class="gbtn batch-add">批量<br />加</button>' +
+            '</div>' +
+            '<button type="button" class="minus1">减一纠错</button>';
+          card.querySelector('.add1').addEventListener('click', function () { addRank(r.id, 1, card); });
+          var input = card.querySelector('.ninput');
+          card.querySelector('.batch-add').addEventListener('click', function () { addRank(r.id, readNum(input, 1), card); });
+          card.querySelector('.minus1').addEventListener('click', function () { subRank(r.id, 1); });
+          grid.appendChild(card);
+          cardEls[r.id] = card;
+        });
+      }
+
+      /* ---------- 渲染 ---------- */
+      function render() {
+        saveNow();
+        var m = mode(), s = state();
+        titleEl.textContent = m.title;
+        document.title = m.title;
+        specEl.innerHTML = m.spec;
+        watchEl.innerHTML = m.watch;
+        footerEl.textContent = m.footer;
+        Object.keys(modeBtns).forEach(function (id) {
+          modeBtns[id].setAttribute('aria-pressed', id === current ? 'true' : 'false');
+          modeBtns[id].classList.toggle('recorded', hasRecord(id));
+        });
+
+        var totalPlayed = 0;
+        m.ranks.forEach(function (r) {
+          totalPlayed += s.played[r.id] || 0;
+          var rem = remainOf(r);
+          var card = cardEls[r.id];
+          card.querySelector('.played-n').textContent = s.played[r.id];
+          card.querySelector('.rem').textContent = '剩 ' + rem + ' / ' + r.total;
+          card.querySelector('.add1').disabled = rem === 0;
+          card.querySelector('.batch-add').disabled = rem === 0;
+          card.querySelector('.minus1').disabled = !s.played[r.id];
+          card.classList.toggle('done', rem === 0);
+        });
+        var oppSum = 0;
+        OPPS.forEach(function (o) {
+          oppSum += s.oppRemain[o.id];
+          var panel = oppEls[o.id];
+          panel.querySelector('h3 b').textContent = s.oppRemain[o.id];
+          panel.querySelector('h3').classList.toggle('zero', s.oppRemain[o.id] === 0);
+          panel.querySelectorAll('[data-minus]').forEach(function (btn) {
+            btn.disabled = s.oppRemain[o.id] === 0;
+          });
+          panel.querySelector('.confirm').disabled = s.oppRemain[o.id] === 0;
+          panel.querySelector('.addback').disabled = s.oppRemain[o.id] >= m.oppStart;
+        });
+        playedTotalEl.textContent = totalPlayed;
+        remainTotalEl.textContent = m.totalCards - totalPlayed;
+        oppTotalEl.textContent = oppSum;
+        progressFill.style.width = (totalPlayed / m.totalCards * 100) + '%';
+        progressBar.setAttribute('aria-valuemax', m.totalCards);
+        progressBar.setAttribute('aria-valuenow', totalPlayed);
+        undoBtn.disabled = s.log.length === 0;
+
+        if (!s.log.length) {
+          historyEl.innerHTML = '<span class="empty">还没有记录，谁出牌就点对应的牌。</span>';
+        } else {
+          historyEl.innerHTML = s.log.slice(0, 10).map(function (h) {
+            if (h.kind === 'rank') {
+              var r = rankById(h.id);
+              return '<span class="chip"><b>' + r.label + '</b> ' +
+                (h.n > 0 ? '出 ' + h.n + ' 张' : '撤回 ' + (-h.n) + ' 张') + '</span>';
+            }
+            var o = oppById(h.id);
+            return '<span class="chip"><b>' + o.label + '</b> ' +
+              (h.n < 0 ? '减 ' + (-h.n) + ' 张' : '加回 ' + h.n + ' 张') + '</span>';
+          }).join('');
+        }
+      }
+
+      /* ---------- 模式切换：当前模式有记录先确认，防误触 ---------- */
+      var pendingMode = null;
+      function applyMode(modeId) {
+        current = modeId;
+        disarmReset();
+        buildOpps();
+        buildGrid();
+        render();
+      }
+      function requestMode(modeId) {
+        if (modeId === current) return;
+        if (!hasRecord(current)) { applyMode(modeId); return; }
+        pendingMode = modeId;
+        switchDesc.textContent =
+          '当前' + mode().name + '已经有记录了。切换到' + MODES[modeId].name +
+          '后，这边的记录会原样保留，切回来还在，不会被清掉。确定要切换吗？';
+        overlay.classList.add('open');
+        switchCancel.focus();
+      }
+      function closeSwitch() {
+        pendingMode = null;
+        overlay.classList.remove('open');
+      }
+      Object.keys(modeBtns).forEach(function (id) {
+        modeBtns[id].addEventListener('click', function () { requestMode(id); });
+      });
+      switchCancel.addEventListener('click', closeSwitch);
+      switchGo.addEventListener('click', function () {
+        var target = pendingMode;
+        closeSwitch();
+        if (target) applyMode(target);
+      });
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closeSwitch();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && overlay.classList.contains('open')) closeSwitch();
+      });
+
+      /* ---------- 高亮开关 ---------- */
+      hlBtn.addEventListener('click', function () {
+        highlight = !highlight;
+        hlBtn.setAttribute('aria-pressed', highlight ? 'true' : 'false');
+        grid.classList.toggle('hl-on', highlight);
+        saveNow();
+      });
+
+      /* ---------- 撤销（只撤当前模式的记录） ---------- */
+      undoBtn.addEventListener('click', function () {
+        var last = state().log.shift();
+        if (!last) return;
+        if (last.kind === 'rank') {
+          state().played[last.id] -= last.n;
+          if (state().played[last.id] < 0) state().played[last.id] = 0;
+          var r = rankById(last.id);
+          if (state().played[last.id] > r.total) state().played[last.id] = r.total;
+        } else {
+          state().oppRemain[last.id] -= last.n;
+          if (state().oppRemain[last.id] < 0) state().oppRemain[last.id] = 0;
+          if (state().oppRemain[last.id] > mode().oppStart) state().oppRemain[last.id] = mode().oppStart;
+        }
+        render();
+      });
+
+      /* ---------- 重置：两段确认，只清当前模式 ---------- */
+      var resetArmed = false, resetTimer = null;
+      resetBtn.addEventListener('click', function () {
+        if (!resetArmed) {
+          resetArmed = true;
+          resetBtn.textContent = '确认重置本模式？';
+          resetBtn.classList.add('armed');
+          resetTimer = setTimeout(function () { disarmReset(); }, 2600);
+          return;
+        }
+        clearTimeout(resetTimer);
+        states[current] = freshState(mode());
+        disarmReset();
+        render();
+      });
+      function disarmReset() {
+        resetArmed = false;
+        resetBtn.textContent = '重置本模式';
+        resetBtn.classList.remove('armed');
+      }
+
+      hlBtn.setAttribute('aria-pressed', highlight ? 'true' : 'false');
+      grid.classList.toggle('hl-on', highlight);
+      buildOpps();
+      buildGrid();
+      render();
+    </script>
+  </body>
+</html>
