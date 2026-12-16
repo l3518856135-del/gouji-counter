@@ -277,7 +277,7 @@
     <div class="act-overlay" id="actOverlay">
       <div class="act-card">
         <h2>够级记牌器</h2>
-        <p class="act-sub">多乐四副 198 · 完整四副 216 · 六副带鹰 306<br />首次使用请输入卖家发给你的激活码</p>
+        <p class="act-sub">多乐四副 198 · 完整四副 216 · 六副带鹰 306 · 六副无鹰 306<br />首次使用请输入卖家发给你的激活码</p>
         <label for="actCode">激活码</label>
         <input id="actCode" type="text" placeholder="GJ-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" />
         <div class="act-err" id="actErr" role="alert"></div>
@@ -310,6 +310,11 @@
         </button>
         <button type="button" class="mode-btn" id="modeSix" data-mode="six" aria-pressed="true">
           <span class="m-name">六副带鹰</span>
+          <span class="m-sub">306 张 · 每人 51 张</span>
+          <span class="has-record">有记录</span>
+        </button>
+        <button type="button" class="mode-btn" id="modeSixNoEagle" data-mode="sixNoEagle" aria-pressed="false">
+          <span class="m-name">六副无鹰</span>
           <span class="m-sub">306 张 · 每人 51 张</span>
           <span class="has-record">有记录</span>
         </button>
@@ -353,7 +358,7 @@
       <div class="notes">
         <div class="row"><span class="dot">◆</span><span id="specNote"><b>规格：</b>六副牌带鹰，每副 51 张（去掉 3、每副 1 张鹰），共 306 张，6 人每家 51 张。鹰、大王、小王各 6 张，其余点位各 24 张。</span></div>
         <div class="row"><span class="dot">◆</span><span><b>记法：</b>对头出牌，先在上方点他那家的「减 N」扣掉张数，再在下方点位卡上「加一」或填数量「批量加」记下出了什么牌；记错了用卡片下方的「减一纠错」、面板里的「加回 1 张」或顶部「撤销」改回来。</span></div>
-        <div class="row"><span class="dot">◆</span><span id="watchNote"><b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。三种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。</span></div>
+        <div class="row"><span class="dot">◆</span><span id="watchNote"><b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。四种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。</span></div>
       </div>
 
       <footer id="pageFooter">手动记牌 · 六副牌带鹰 / 共 306 张（鹰、大小王各 6 张，其余每点 24 张）</footer>
@@ -500,7 +505,7 @@
             { id: 'sj', label: '小王', total: 4 }
           ].concat(pointRanks(16, true, { '4': 8, '3': 6 })),
           spec: '<b>规格：</b>多乐四副无鹰，共 198 张，6 人每家 33 张。六3八4：3 只留 6 张、4 只留 8 张；大王、小王各 4 张，其余点位各 16 张。',
-          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。三种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。四种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
           footer: '手动记牌 · 多乐四副 / 共 198 张（六3八4，大小王各 4 张，其余每点 16 张）'
         },
         four: {
@@ -511,7 +516,7 @@
             { id: 'sj', label: '小王', total: 4 }
           ].concat(pointRanks(16, true)),
           spec: '<b>规格：</b>完整四副无鹰，共 216 张，6 人每家 36 张。大王、小王各 4 张，其余点位（含 3）各 16 张。',
-          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。三种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。四种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
           footer: '手动记牌 · 完整四副 / 共 216 张（大小王各 4 张，其余每点 16 张）'
         },
         six: {
@@ -523,8 +528,19 @@
             { id: 'sj', label: '小王', total: 6 }
           ].concat(pointRanks(24, false)),
           spec: '<b>规格：</b>六副牌带鹰，每副 51 张（去掉 3、每副 1 张鹰），共 306 张，6 人每家 51 张。鹰、大王、小王各 6 张，其余点位各 24 张。',
-          watch: '<b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。三种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+          watch: '<b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。四种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
           footer: '手动记牌 · 六副牌带鹰 / 共 306 张（鹰、大小王各 6 张，其余每点 24 张）'
+        },
+        sixNoEagle: {
+          id: 'sixNoEagle', name: '六副牌（无鹰）', title: '六副牌记牌器（无鹰 306 张）',
+          totalCards: 306, oppStart: 51,
+          ranks: [
+            { id: 'bj', label: '大王', total: 6, red: true },
+            { id: 'sj', label: '小王', total: 6 }
+          ].concat(pointRanks(24, true, { '3': 6 })),
+          spec: '<b>规格：</b>六副牌无鹰，去掉 18 张 3、只留 6 张 3（六3全4），共 306 张，6 人每家 51 张。大王、小王各 6 张，3 共 6 张，其余点位各 24 张。',
+          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。四种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+          footer: '手动记牌 · 六副牌无鹰 / 共 306 张（六3全4，大小王各 6 张，其余每点 24 张）'
         }
       };
       var OPPS = [
@@ -541,7 +557,7 @@
         OPPS.forEach(function (o) { oppRemain[o.id] = mode.oppStart; });
         return { played: played, oppRemain: oppRemain, log: [] };
       }
-      var states = { duole: freshState(MODES.duole), four: freshState(MODES.four), six: freshState(MODES.six) };
+      var states = { duole: freshState(MODES.duole), four: freshState(MODES.four), six: freshState(MODES.six), sixNoEagle: freshState(MODES.sixNoEagle) };
       var current = 'six';
       var highlight = true;
 
@@ -587,7 +603,8 @@
           states.duole = restoreState('duole', data.states && data.states.duole);
           states.four = restoreState('four', data.states && data.states.four);
           states.six = restoreState('six', data.states && data.states.six);
-          if (data.current === 'duole' || data.current === 'four' || data.current === 'six') current = data.current;
+          states.sixNoEagle = restoreState('sixNoEagle', data.states && data.states.sixNoEagle);
+          if (MODES[data.current]) current = data.current;
           if (typeof data.highlight === 'boolean') highlight = data.highlight;
         } catch (e) { /* 读取失败就用空白记录，不挡使用 */ }
       }
@@ -627,7 +644,8 @@
       var modeBtns = {
         duole: document.getElementById('modeDuole'),
         four: document.getElementById('modeFour'),
-        six: document.getElementById('modeSix')
+        six: document.getElementById('modeSix'),
+        sixNoEagle: document.getElementById('modeSixNoEagle')
       };
       var overlay = document.getElementById('switchOverlay');
       var switchDesc = document.getElementById('switchDesc');
