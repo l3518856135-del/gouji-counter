@@ -277,7 +277,7 @@
     <div class="act-overlay" id="actOverlay">
       <div class="act-card">
         <h2>够级记牌器</h2>
-        <p class="act-sub">多乐四副 198 · 完整四副 216 · 六副带鹰 306 · 六副无鹰 306<br />首次使用请输入卖家发给你的激活码</p>
+        <p class="act-sub">多乐四副 198 · 完整四副 216 · 六副带鹰 312 · 六副无鹰 306<br />首次使用请输入卖家发给你的激活码</p>
         <label for="actCode">激活码</label>
         <input id="actCode" type="text" placeholder="GJ-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" />
         <div class="act-err" id="actErr" role="alert"></div>
@@ -310,7 +310,7 @@
         </button>
         <button type="button" class="mode-btn" id="modeSix" data-mode="six" aria-pressed="true">
           <span class="m-name">六副带鹰</span>
-          <span class="m-sub">306 张 · 每人 51 张</span>
+          <span class="m-sub">312 张 · 每人 52 张</span>
           <span class="has-record">有记录</span>
         </button>
         <button type="button" class="mode-btn" id="modeSixNoEagle" data-mode="sixNoEagle" aria-pressed="false">
@@ -486,7 +486,7 @@
     <script>
       // 多乐四副：共 198 张，6 人每人 33 张，无鹰；六3八4（3 只留 6 张、4 只留 8 张），其余点位各 16 张，大小王各 4 张。
       // 完整四副：共 216 张，6 人每人 36 张，无鹰；大王 / 小王各 4 张，2–3 共 13 个点位各 16 张。
-      // 六副牌带鹰：每副 51 张（无 3，每副 1 张鹰），共 306 张，6 人每人 51 张；
+      // 六副牌带鹰：去掉 18 张 3 加 6 张鹰，共 312 张，6 人每人 52 张；
       // 鹰 / 大王 / 小王各 6 张，2–4 共 12 个点位各 24 张。
       function pointRanks(total, includeThree, overrides) {
         var labels = ['2', 'A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4'];
@@ -521,15 +521,15 @@
         },
         six: {
           id: 'six', name: '六副牌（带鹰）', title: '六副牌记牌器（带🦅）',
-          totalCards: 306, oppStart: 51,
+          totalCards: 312, oppStart: 52,
           ranks: [
             { id: 'ying', label: '鹰', total: 6, eagle: true },
             { id: 'bj', label: '大王', total: 6, red: true },
             { id: 'sj', label: '小王', total: 6 }
-          ].concat(pointRanks(24, false)),
-          spec: '<b>规格：</b>六副牌带鹰，每副 51 张（去掉 3、每副 1 张鹰），共 306 张，6 人每家 51 张。鹰、大王、小王各 6 张，其余点位各 24 张。',
+          ].concat(pointRanks(24, true, { '3': 6 })),
+          spec: '<b>规格：</b>六副牌带鹰，去掉 18 张 3（3 只留 6 张），再加 6 张鹰，共 312 张，6 人每家 52 张。鹰、大王、小王各 6 张，其余点位各 24 张。',
           watch: '<b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。四种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
-          footer: '手动记牌 · 六副牌带鹰 / 共 306 张（鹰、大小王各 6 张，其余每点 24 张）'
+          footer: '手动记牌 · 六副牌带鹰 / 共 312 张（鹰、大小王、3 各 6 张，其余每点 24 张）'
         },
         sixNoEagle: {
           id: 'sixNoEagle', name: '六副牌（无鹰）', title: '六副牌记牌器（无鹰 306 张）',
