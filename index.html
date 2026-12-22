@@ -286,7 +286,7 @@
         }
         @media (prefers-color-scheme: dark) { .rotate-hint { color: var(--purple); } }
       }
-      @media (orientation: landscape) and (min-width: 640px) and (max-height: 560px) {
+      @media (orientation: landscape) and (min-width: 640px) and (max-height: 720px) {
         body { overflow: hidden; }
         .wrap {
           max-width: none; height: 100dvh; padding: 4px 8px;
@@ -355,8 +355,8 @@
       }
 
       /* ---------- 分屏记三家：半宽/半高小窗也一屏 ---------- */
-      /* 窄窗分屏（横屏左右分屏半宽、竖屏上下分屏）：宽<640但高<=560 */
-      @media (max-width: 639px) and (max-height: 560px) and (min-width: 320px) {
+      /* 窄窗分屏（横屏左右分屏半宽、竖屏上下分屏、小悬浮窗）：宽<640且高<=720 */
+      @media (max-width: 639px) and (max-height: 720px) {
         body { overflow: hidden; }
         .wrap {
           max-width: none; height: 100dvh; padding: 4px 6px;
@@ -432,6 +432,169 @@
         .card .quick-add button { min-height: 20px; font-size: 11.5px; }
         .minus1 { top: 2px; right: 40px; }
         .act-manage { display: none; }
+      }
+      /* 中宽横屏（640-799，如小平板/分屏偏宽）：收紧卡片防溢出 */
+      @media (orientation: landscape) and (min-width: 640px) and (max-width: 799px) and (max-height: 720px) {
+        .opp h3 { font-size: 12px; }
+        .opp h3 b { font-size: 14px; }
+        .addback { font-size: 11px; padding: 1px 6px; }
+        .quick button { min-height: 20px; font-size: 11.5px; }
+        .card { padding: 2px 5px 3px; }
+        .card .rem { display: none; }
+        .card .add1 { flex: 0 0 34px; min-height: 20px; }
+        .card .add1::after { font-size: 11px; }
+        .card .quick-add { flex: 1 1 100%; }
+        .card .quick-add button { min-height: 20px; font-size: 12px; }
+        .minus1 { right: 42px; }
+      }
+      /* 超窄小窗（宽<340，如小悬浮窗）：再缩一号，三家照样并排 */
+      @media (max-width: 339px) and (max-height: 720px) {
+        .mode-btn .m-name { font-size: 10px; }
+        .opp { padding: 2px 4px 3px; }
+        .opp h3 { font-size: 9.5px; overflow: hidden; }
+        .opp h3 b { font-size: 13px; }
+        .addback { padding: 1px 2px; }
+        .addback::after { font-size: 9px; }
+        .quick { min-width: 0; }
+        .quick button { font-size: 10px; min-height: 18px; min-width: 0; padding: 0; }
+        .card .rname { font-size: 12px; }
+        .card .played-n { font-size: 12px; }
+        .card .add1 { flex: 0 0 32px; min-height: 18px; }
+        .card .add1::after { font-size: 10.5px; }
+        .card .quick-add button { min-height: 18px; font-size: 10.5px; }
+        .minus1 { right: 38px; }
+      }
+
+      /* ---------- 平板/折叠屏展开/桌面大屏：一屏记三家，按钮放大 ---------- */
+      @media (min-width: 720px) and (min-height: 721px) {
+        body { overflow: hidden; }
+        .wrap {
+          max-width: 1200px; height: 100dvh; padding: 10px 14px;
+          display: grid; gap: 10px;
+          grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+          grid-template-rows: 48px auto 1fr;
+          grid-template-areas: "mode top" "opps opps" "grid grid";
+        }
+        h1.title, .section-title, .stats, .progress, .history, .notes, footer,
+        .rotate-hint { display: none; }
+        .mode-switch { grid-area: mode; margin: 0; max-width: none; }
+        .mode-btn { min-height: 40px; padding: 4px 4px; min-width: 0; }
+        .mode-btn .m-name { font-size: 15px; white-space: nowrap; }
+        .mode-btn .m-sub { font-size: 11px; white-space: nowrap; }
+        .topbar { grid-area: top; flex-wrap: nowrap; gap: 8px; }
+        .topbar .spacer { display: none; }
+        .pbtn { min-height: 44px; padding: 0 16px; font-size: 15px; white-space: nowrap; }
+        #hlBtn { flex: 1; }
+        .opps { grid-area: opps; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .opp {
+          padding: 10px 14px 12px; position: relative;
+          display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+          grid-template-areas: "title addback" "quick quick";
+        }
+        .opp h3 { grid-area: title; margin: 0; font-size: 16px; text-align: left; }
+        .opp h3 b { font-size: 22px; }
+        .quick { grid-area: quick; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+        .quick button { min-height: 42px; font-size: 15px; padding: 0; }
+        .opp-batch { display: none; }
+        .addback {
+          grid-area: addback; margin: 0;
+          font-size: 13px; font-weight: 700; color: var(--purple-deep);
+          background: var(--purple-soft); border-radius: 99px;
+          padding: 6px 12px; text-decoration: none; white-space: nowrap;
+        }
+        @media (prefers-color-scheme: dark) { .addback { color: var(--purple); } }
+        .grid { grid-area: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 10px; align-content: stretch; min-height: 0; }
+        .card {
+          padding: 10px 12px; gap: 6px 8px; min-height: 0; overflow: hidden;
+          flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center;
+          text-align: left;
+        }
+        .card .rname { font-size: 20px; line-height: 1.15; }
+        .card .played-n { font-size: 20px; line-height: 1.15; font-weight: 900; color: var(--purple-deep); }
+        @media (prefers-color-scheme: dark) { .card .played-n { color: var(--purple); } }
+        .card .rem { font-size: 13px; margin: 0; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .card .add1 {
+          flex: 0 0 68px; margin-left: auto; width: auto; min-height: 44px; padding: 0;
+          font-size: 0; font-weight: 900; white-space: nowrap;
+        }
+        .card .add1::after { content: "＋加一"; font-size: 15px; }
+        .card .quick-add { flex: 1 1 100%; gap: 6px; }
+        .card .quick-add button { min-height: 44px; font-size: 16px; }
+        .minus1 {
+          position: absolute; top: 10px; right: 88px; padding: 4px 10px;
+          font-size: 0; background: var(--surface-2); border-radius: 99px;
+          text-decoration: none;
+        }
+        .minus1::after { content: "减一"; font-size: 12.5px; }
+        .card .done-badge { top: auto; bottom: 6px; right: 8px; }
+        .wm { display: none; }
+      }
+      @media (min-width: 1100px) and (min-height: 721px) {
+        .grid { grid-template-columns: repeat(5, 1fr); }
+      }
+      @media (min-width: 720px) and (max-width: 1099px) and (min-height: 721px) {
+        .mode-btn .m-sub { display: none; }
+        .card .rem { font-size: 12px; }
+      }
+
+      /* ---------- 平板/折叠屏分屏半窗（宽400-719的高窗）：一屏记三家 ---------- */
+      @media (min-width: 540px) and (max-width: 719px) and (min-height: 721px),
+             (min-width: 400px) and (max-width: 539px) and (min-height: 1000px) {
+        body { overflow: hidden; }
+        .wrap {
+          max-width: none; height: 100dvh; padding: 8px;
+          display: grid; gap: 7px;
+          grid-template-columns: 1fr;
+          grid-template-rows: 40px 40px auto 1fr;
+          grid-template-areas: "mode" "top" "opps" "grid";
+        }
+        h1.title, .section-title, .stats, .progress, .history, .notes, footer,
+        .rotate-hint { display: none; }
+        .mode-switch { grid-area: mode; margin: 0; max-width: none; }
+        .mode-btn { min-height: 34px; padding: 2px 3px; flex-direction: row; gap: 4px; }
+        .mode-btn .m-name { font-size: 13px; white-space: nowrap; }
+        .mode-btn .m-sub { display: none; }
+        .topbar { grid-area: top; flex-wrap: nowrap; gap: 6px; }
+        .topbar .spacer { display: none; }
+        .pbtn { min-height: 38px; padding: 0 12px; font-size: 13.5px; white-space: nowrap; }
+        #hlBtn { flex: 1; }
+        .opps { grid-area: opps; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+        .opp {
+          padding: 7px 9px 8px; position: relative; min-width: 0;
+          display: grid; grid-template-columns: 1fr auto; gap: 5px; align-items: center;
+          grid-template-areas: "title addback" "quick quick";
+        }
+        .opp h3 { grid-area: title; margin: 0; font-size: 13px; text-align: left; white-space: nowrap; overflow: hidden; min-width: 0; }
+        .opp h3 b { font-size: 19px; }
+        .quick { grid-area: quick; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; min-width: 0; }
+        .quick button { min-height: 34px; font-size: 13px; padding: 0; min-width: 0; }
+        .opp-batch { display: none; }
+        .addback {
+          grid-area: addback; margin: 0;
+          font-size: 0; font-weight: 700; color: var(--purple-deep);
+          background: var(--purple-soft); border-radius: 99px;
+          padding: 4px 8px; text-decoration: none; white-space: nowrap;
+        }
+        .addback::after { content: "吃贡+1"; font-size: 11.5px; }
+        @media (prefers-color-scheme: dark) { .addback { color: var(--purple); } }
+        .grid { grid-area: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 7px; align-content: stretch; min-height: 0; }
+        .card {
+          padding: 7px 8px; gap: 5px; min-height: 0; overflow: hidden;
+          flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center;
+          text-align: left;
+        }
+        .card .rname { font-size: 16px; line-height: 1.15; }
+        .card .played-n { font-size: 16px; line-height: 1.15; font-weight: 900; color: var(--purple-deep); }
+        @media (prefers-color-scheme: dark) { .card .played-n { color: var(--purple); } }
+        .card .rem { display: none; }
+        .card .add1 { flex: 0 0 56px; margin-left: auto; width: auto; min-height: 38px; padding: 0; font-size: 0; font-weight: 900; white-space: nowrap; }
+        .card .add1::after { content: "＋加一"; font-size: 13px; }
+        .card .quick-add { flex: 1 1 100%; gap: 4px; }
+        .card .quick-add button { min-height: 38px; font-size: 14px; }
+        .minus1 { position: absolute; top: 7px; right: 70px; padding: 3px 8px; font-size: 0; background: var(--surface-2); border-radius: 99px; text-decoration: none; }
+        .minus1::after { content: "减一"; font-size: 11.5px; }
+        .card .done-badge { top: auto; bottom: 4px; right: 6px; }
+        .wm { display: none; }
       }
     </style>
   </head>
