@@ -177,9 +177,14 @@
         min-height: 40px; font-size: 14.5px; font-weight: 500; width: 100%;
       }
       .gbtn:hover { background: var(--green-btn-deep); }
-      .card .batch { display: flex; gap: 6px; }
-      .card .batch .ninput { flex: 0 0 46px; width: 46px; min-height: 40px; }
-      .card .batch .gbtn { flex: 1; width: auto; line-height: 1.25; }
+      .card .quick-add { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+      .card .quick-add button {
+        border: 0; border-radius: 7px; background: var(--purple-soft); color: var(--purple-deep);
+        min-height: 42px; font-size: 14px; font-weight: 800; padding: 0;
+        touch-action: manipulation; user-select: none; -webkit-user-select: none;
+      }
+      @media (prefers-color-scheme: dark) { .card .quick-add button { color: var(--purple); } }
+      .card .add1 { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
       .minus1 {
         border: 0; background: transparent; color: var(--ink-soft); font-size: 12.5px;
         padding: 2px; text-decoration: underline; text-underline-offset: 3px;
@@ -269,6 +274,85 @@
       .act-menu.open { display: block; }
       .act-menu .act-info { padding: 6px 8px; font-size: 12px; line-height: 1.7; color: var(--ink-soft); word-break: break-all; }
       .act-menu button { width: 100%; min-height: 40px; margin-top: 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); color: var(--ink); font-size: 14px; font-weight: 700; }
+
+      /* ---------- 横屏记三家：一屏放下，不上下滑 ---------- */
+      .rotate-hint { display: none; }
+      @media (orientation: portrait) and (max-width: 640px) {
+        .rotate-hint {
+          display: block; margin: 0 0 10px; padding: 9px 12px; text-align: center;
+          background: var(--purple-soft); color: var(--purple-deep);
+          border: 1px solid var(--line); border-radius: var(--radius);
+          font-size: 13.5px; font-weight: 700;
+        }
+        @media (prefers-color-scheme: dark) { .rotate-hint { color: var(--purple); } }
+      }
+      @media (orientation: landscape) and (min-width: 640px) and (max-height: 560px) {
+        body { overflow: hidden; }
+        .wrap {
+          max-width: none; height: 100dvh; padding: 4px 8px;
+          display: grid; gap: 5px;
+          grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+          grid-template-rows: 32px auto 1fr;
+          grid-template-areas: "mode top" "opps opps" "grid grid";
+        }
+        h1.title, .section-title, .stats, .progress, .history, .notes, footer,
+        .rotate-hint { display: none; }
+        .mode-switch { grid-area: mode; margin: 0; max-width: none; }
+        .mode-btn { min-height: 28px; padding: 2px 4px; flex-direction: row; gap: 5px; }
+        .mode-btn .m-name { font-size: 14px; white-space: nowrap; }
+        .mode-btn .m-sub { display: none; }
+        .mode-btn .has-record { top: 2px; right: 3px; padding: 1px 4px; }
+        .topbar { grid-area: top; flex-wrap: nowrap; gap: 6px; }
+        .topbar .spacer { display: none; }
+        .pbtn { min-height: 32px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+        #hlBtn { flex: 1; }
+        /* 三家并排：每家两行（家名+吃贡 / 减1~减8），批量输入横屏隐藏、竖屏保留 */
+        .opps { grid-area: opps; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .opp {
+          padding: 4px 8px 5px; position: relative;
+          display: grid; grid-template-columns: 1fr auto; gap: 4px 6px; align-items: center;
+          grid-template-areas: "title addback" "quick quick";
+        }
+        .opp h3 { grid-area: title; margin: 0; font-size: 13px; text-align: left; }
+        .opp h3 b { font-size: 16px; }
+        .quick { grid-area: quick; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+        .quick button { min-height: 24px; font-size: 12.5px; padding: 0; }
+        .opp-batch { display: none; }
+        .addback {
+          grid-area: addback; margin: 0;
+          font-size: 12px; font-weight: 700; color: var(--purple-deep);
+          background: var(--purple-soft); border-radius: 99px;
+          padding: 2px 9px; text-decoration: none; white-space: nowrap;
+        }
+        @media (prefers-color-scheme: dark) { .addback { color: var(--purple); } }
+        /* 点位卡：5 列（带鹰16张=4行），横向紧凑卡 */
+        .grid { grid-area: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; align-content: stretch; }
+        .card {
+          padding: 3px 7px 4px; gap: 2px 5px; min-height: 0;
+          flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center;
+          text-align: left;
+        }
+        .card .rname { font-size: 14px; line-height: 1.15; }
+        .card .played-n { font-size: 14px; line-height: 1.15; font-weight: 900; color: var(--purple-deep); }
+        @media (prefers-color-scheme: dark) { .card .played-n { color: var(--purple); } }
+        .card .rem { font-size: 11px; margin: 0; flex: 1; white-space: nowrap; }
+        .card .add1 {
+          flex: 0 0 40px; width: auto; min-height: 24px; padding: 0;
+          font-size: 0; font-weight: 900; white-space: nowrap;
+        }
+        .card .add1::after { content: "＋加一"; font-size: 12.5px; }
+        .card .quick-add { flex: 1; gap: 4px; }
+        .card .quick-add button { min-height: 24px; font-size: 13.5px; }
+        .minus1 {
+          position: absolute; top: 5px; right: 50px; padding: 2px 7px;
+          font-size: 0; background: var(--surface-2); border-radius: 99px;
+          text-decoration: none;
+        }
+        .minus1::after { content: "减一"; font-size: 11px; }
+        .card .done-badge { top: auto; bottom: 3px; right: 5px; }
+        .act-manage { bottom: 4px; right: 6px; }
+        .wm { display: none; }
+      }
     </style>
   </head>
   <body class="locked">
@@ -295,6 +379,7 @@
     </div>
     <main class="wrap">
       <h1 class="title" id="pageTitle">六副牌记牌器（带🦅）</h1>
+      <div class="rotate-hint">📱 横屏使用：上家 / 对家 / 下家三家并排，一屏看全不用上下滑</div>
 
       <!-- 模式切换 -->
       <div class="mode-switch" role="group" aria-label="选择牌副模式">
@@ -336,11 +421,11 @@
         </div>
         <div>
           <div class="lbl">剩余未出总数</div>
-          <div class="num" id="remainTotal">306</div>
+          <div class="num" id="remainTotal">312</div>
         </div>
-        <div class="sub">对头三家剩余合计 <span id="oppTotal">153</span> 张 · 自己和队友的牌不计入</div>
+        <div class="sub">对头三家剩余合计 <span id="oppTotal">156</span> 张 · 自己和队友的牌不计入</div>
       </div>
-      <div class="progress" role="progressbar" aria-label="出牌进度" aria-valuemin="0" aria-valuemax="306" aria-valuenow="0" id="progressBar"><div id="progressFill"></div></div>
+      <div class="progress" role="progressbar" aria-label="出牌进度" aria-valuemin="0" aria-valuemax="312" aria-valuenow="0" id="progressBar"><div id="progressFill"></div></div>
 
       <!-- 对头三家剩余 -->
       <h2 class="section-title">对头三家 · 剩余张数</h2>
@@ -356,12 +441,12 @@
 
       <!-- 说明 -->
       <div class="notes">
-        <div class="row"><span class="dot">◆</span><span id="specNote"><b>规格：</b>六副牌带鹰，每副 51 张（去掉 3、每副 1 张鹰），共 306 张，6 人每家 51 张。鹰、大王、小王各 6 张，其余点位各 24 张。</span></div>
-        <div class="row"><span class="dot">◆</span><span><b>记法：</b>对头出牌，先在上方点他那家的「减 N」扣掉张数，再在下方点位卡上「加一」或填数量「批量加」记下出了什么牌；记错了用卡片下方的「减一纠错」、面板里的「加回 1 张」或顶部「撤销」改回来。</span></div>
+        <div class="row"><span class="dot">◆</span><span id="specNote"><b>规格：</b>六副牌带鹰，去掉 18 张 3（3 只留 6 张），再加 6 张鹰，共 312 张，6 人每家 52 张。鹰、大王、小王、3 各 6 张，其余点位各 24 张。</span></div>
+        <div class="row"><span class="dot">◆</span><span><b>记法：</b>建议横屏使用，三家并排一屏看全。对头出牌，先在上方点他那家的「减 N」扣掉张数，再在下方点位卡上记下出了什么牌：单张点「加一」（按住不放可连加），一次出多张直接点「+2 / +4 / +6 / +8」，比如开局队友送一串 3，点 3 卡片的「+6」一次记完；记错了用卡片下方的「减一纠错」、面板里的「加回 / 吃贡 +1 张」或顶部「撤销」改回来。不还贡的玩法开局先调张数：吃贡那家点「吃贡 +1」（可超过51/52），进贡那家点「减1」。</span></div>
         <div class="row"><span class="dot">◆</span><span id="watchNote"><b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。四种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。</span></div>
       </div>
 
-      <footer id="pageFooter">手动记牌 · 六副牌带鹰 / 共 306 张（鹰、大小王各 6 张，其余每点 24 张）</footer>
+      <footer id="pageFooter">手动记牌 · 六副牌带鹰 / 共 312 张（鹰、大小王、3 各 6 张，其余每点 24 张）</footer>
     </main>
 
     <!-- 切换确认 -->
@@ -487,7 +572,7 @@
       // 多乐四副：共 198 张，6 人每人 33 张，无鹰；六3八4（3 只留 6 张、4 只留 8 张），其余点位各 16 张，大小王各 4 张。
       // 完整四副：共 216 张，6 人每人 36 张，无鹰；大王 / 小王各 4 张，2–3 共 13 个点位各 16 张。
       // 六副牌带鹰：去掉 18 张 3 加 6 张鹰，共 312 张，6 人每人 52 张；
-      // 鹰 / 大王 / 小王各 6 张，2–4 共 12 个点位各 24 张。
+      // 鹰 / 大王 / 小王 / 3 各 6 张，2、A–4 共 12 个点位各 24 张。
       function pointRanks(total, includeThree, overrides) {
         var labels = ['2', 'A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4'];
         if (includeThree) labels.push('3');
@@ -527,7 +612,7 @@
             { id: 'bj', label: '大王', total: 6, red: true },
             { id: 'sj', label: '小王', total: 6 }
           ].concat(pointRanks(24, true, { '3': 6 })),
-          spec: '<b>规格：</b>六副牌带鹰，去掉 18 张 3（3 只留 6 张），再加 6 张鹰，共 312 张，6 人每家 52 张。鹰、大王、小王各 6 张，其余点位各 24 张。',
+          spec: '<b>规格：</b>六副牌带鹰，去掉 18 张 3（3 只留 6 张），再加 6 张鹰，共 312 张，6 人每家 52 张。鹰、大王、小王、3 各 6 张，其余点位各 24 张。',
           watch: '<b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。四种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
           footer: '手动记牌 · 六副牌带鹰 / 共 312 张（鹰、大小王、3 各 6 张，其余每点 24 张）'
         },
@@ -579,7 +664,7 @@
         }
         if (saved.oppRemain && typeof saved.oppRemain === 'object') {
           OPPS.forEach(function (o) {
-            s.oppRemain[o.id] = clampInt(saved.oppRemain[o.id], 0, m.oppStart, m.oppStart);
+            s.oppRemain[o.id] = clampInt(saved.oppRemain[o.id], 0, m.oppStart + 6, m.oppStart);
           });
         }
         if (Array.isArray(saved.log)) {
@@ -604,6 +689,9 @@
           states.four = restoreState('four', data.states && data.states.four);
           states.six = restoreState('six', data.states && data.states.six);
           states.sixNoEagle = restoreState('sixNoEagle', data.states && data.states.sixNoEagle);
+          // 带鹰规格已由 306 张/每人 51 改为 312 张/每人 52：旧存档（无 v 字段）里的带鹰记录
+          // 是按旧规格存的，直接恢复会显示每人 51。只重置带鹰模式，其余模式记录保留。
+          if (data.v !== 2) states.six = freshState(MODES.six);
           if (MODES[data.current]) current = data.current;
           if (typeof data.highlight === 'boolean') highlight = data.highlight;
         } catch (e) { /* 读取失败就用空白记录，不挡使用 */ }
@@ -611,7 +699,7 @@
       function saveNow() {
         try {
           window.localStorage.setItem(SAVE_KEY, JSON.stringify({
-            states: states, current: current, highlight: highlight
+            v: 2, states: states, current: current, highlight: highlight
           }));
         } catch (e) { /* 存不了时退化为本次打开期间记录 */ }
       }
@@ -702,7 +790,7 @@
         render();
       }
       function oppAddBack(id, n) {
-        var can = Math.min(n, mode().oppStart - (state().oppRemain[id] || 0));
+        var can = Math.min(n, mode().oppStart + 6 - (state().oppRemain[id] || 0)); // +6: 不还贡玩法吃贡可超过起始张数
         if (can <= 0) return;
         state().oppRemain[id] += can;
         pushLog({ kind: 'opp', id: id, n: can });
@@ -732,9 +820,9 @@
             '<h3>' + o.label + '剩余 <b>' + state().oppRemain[o.id] + '</b> 张</h3>' +
             '<div class="quick">' + quickBtns + '</div>' +
             '<div class="opp-batch"><span class="cap">批量减：</span>' +
-            '<input class="ninput" type="number" inputmode="numeric" min="1" max="' + mode().oppStart + '" value="1" aria-label="' + o.label + '批量减牌数量" />' +
+            '<input class="ninput" type="number" inputmode="numeric" min="1" max="' + (mode().oppStart + 6) + '" value="1" aria-label="' + o.label + '批量减牌数量" />' +
             '<button type="button" class="confirm">确认减牌</button></div>' +
-            '<button type="button" class="addback">加回 1 张（纠错）</button>';
+            '<button type="button" class="addback">加回 / 吃贡 +1 张</button>';
           panel.querySelectorAll('[data-minus]').forEach(function (btn) {
             btn.addEventListener('click', function () {
               oppMinus(o.id, parseInt(btn.getAttribute('data-minus'), 10));
@@ -752,6 +840,44 @@
         });
       }
 
+      /* 按住「加一」连加：按下先加 1，停留 350ms 后每 130ms 再加 1，松手停。
+         连加合并成一条记录，撤销一次全撤。 */
+      function bindHoldAdd(btn, id, card) {
+        var timer = null, repeater = null, held = 0, suppressClick = false;
+        function stop() {
+          if (timer) { clearTimeout(timer); timer = null; }
+          if (repeater) { clearInterval(repeater); repeater = null; }
+          if (held > 1) {
+            // 把连加的多次单条记录合并为一条，撤销一步到位
+            var log = state().log, sum = 0, k = 0;
+            while (k < log.length && log[k].kind === 'rank' && log[k].id === id && log[k].n === 1 && sum < held) { sum += 1; k += 1; }
+            if (sum > 1) { log.splice(0, k, { kind: 'rank', id: id, n: sum }); render(); }
+          }
+          held = 0;
+        }
+        btn.addEventListener('pointerdown', function (e) {
+          if (btn.disabled) return;
+          e.preventDefault();
+          held = 0; suppressClick = true;
+          addRank(id, 1, card); held = 1;
+          timer = setTimeout(function () {
+            repeater = setInterval(function () {
+              var before = state().played[id] || 0;
+              addRank(id, 1, card);
+              if ((state().played[id] || 0) > before) held += 1; else stop();
+            }, 130);
+          }, 350);
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+          btn.addEventListener(ev, stop);
+        });
+        btn.addEventListener('click', function (e) {
+          if (suppressClick) { e.preventDefault(); suppressClick = false; return; }
+          addRank(id, 1, card);
+        });
+        btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      }
+
       /* ---------- 构建点位卡（按当前模式重建，数值取该模式记录） ---------- */
       function buildGrid() {
         grid.innerHTML = '';
@@ -765,15 +891,20 @@
             '<span class="' + (r.red ? 'red' : '') + '">' + r.label + '</span></div>' +
             '<div class="played-n">' + (state().played[r.id] || 0) + '</div>' +
             '<div class="rem">剩 ' + remainOf(r) + ' / ' + r.total + '</div>' +
-            '<button type="button" class="gbtn add1">加一</button>' +
-            '<div class="batch">' +
-            '<input class="ninput" type="number" inputmode="numeric" min="1" max="' + r.total + '" value="1" aria-label="' + r.label + '批量加数量" />' +
-            '<button type="button" class="gbtn batch-add">批量<br />加</button>' +
+            '<button type="button" class="gbtn add1">加一（按住连加）</button>' +
+            '<div class="quick-add">' +
+            '<button type="button" data-add="2" aria-label="' + r.label + '一次加2张">+2</button>' +
+            '<button type="button" data-add="4" aria-label="' + r.label + '一次加4张">+4</button>' +
+            '<button type="button" data-add="6" aria-label="' + r.label + '一次加6张">+6</button>' +
+            '<button type="button" data-add="8" aria-label="' + r.label + '一次加8张">+8</button>' +
             '</div>' +
             '<button type="button" class="minus1">减一纠错</button>';
-          card.querySelector('.add1').addEventListener('click', function () { addRank(r.id, 1, card); });
-          var input = card.querySelector('.ninput');
-          card.querySelector('.batch-add').addEventListener('click', function () { addRank(r.id, readNum(input, 1), card); });
+          bindHoldAdd(card.querySelector('.add1'), r.id, card);
+          card.querySelectorAll('[data-add]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              addRank(r.id, parseInt(btn.getAttribute('data-add'), 10), card);
+            });
+          });
           card.querySelector('.minus1').addEventListener('click', function () { subRank(r.id, 1); });
           grid.appendChild(card);
           cardEls[r.id] = card;
@@ -802,7 +933,7 @@
           card.querySelector('.played-n').textContent = s.played[r.id];
           card.querySelector('.rem').textContent = '剩 ' + rem + ' / ' + r.total;
           card.querySelector('.add1').disabled = rem === 0;
-          card.querySelector('.batch-add').disabled = rem === 0;
+          card.querySelectorAll('[data-add]').forEach(function (b) { b.disabled = rem === 0; });
           card.querySelector('.minus1').disabled = !s.played[r.id];
           card.classList.toggle('done', rem === 0);
         });
@@ -816,7 +947,7 @@
             btn.disabled = s.oppRemain[o.id] === 0;
           });
           panel.querySelector('.confirm').disabled = s.oppRemain[o.id] === 0;
-          panel.querySelector('.addback').disabled = s.oppRemain[o.id] >= m.oppStart;
+          panel.querySelector('.addback').disabled = s.oppRemain[o.id] >= m.oppStart + 6;
         });
         playedTotalEl.textContent = totalPlayed;
         remainTotalEl.textContent = m.totalCards - totalPlayed;
@@ -901,7 +1032,7 @@
         } else {
           state().oppRemain[last.id] -= last.n;
           if (state().oppRemain[last.id] < 0) state().oppRemain[last.id] = 0;
-          if (state().oppRemain[last.id] > mode().oppStart) state().oppRemain[last.id] = mode().oppStart;
+          if (state().oppRemain[last.id] > mode().oppStart + 6) state().oppRemain[last.id] = mode().oppStart + 6;
         }
         render();
       });
