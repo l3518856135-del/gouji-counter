@@ -4,8 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
-    <title>够级记牌器 · 多乐四副 / 完整四副 / 六副牌</title>
+    <meta name="theme-color" content="#7a68d6" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="记牌器" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <title>够级记牌器 · 六种模式</title>
     <style>
       :root {
         --bg: #f6f6f9;
@@ -1261,6 +1268,26 @@
         if (isNaN(v)) return fallback;
         return Math.max(lo, Math.min(hi, v));
       }
+      // 存档自愈：一张牌都没记（played 全 0）时，任一家为 0 或偏离起始张数超过吃贡上限，
+      // 都是上一局残留的对不上存档（如三家全 0、点位却全 0），恢复起始张数并清日志。
+      // 开局吃贡调整（只差几张、无 0）和宁波地主 33 不受影响。
+      function healState(modeId, s) {
+        var m = MODES[modeId];
+        if (!s || s.landlord) return s;
+        var playedSum = 0;
+        m.ranks.forEach(function (r) { playedSum += s.played[r.id] || 0; });
+        if (playedSum !== 0) return s;
+        var bad = oppsOf(m).some(function (o) {
+          var v = s.oppRemain[o.id];
+          return v === 0 || Math.abs(v - m.oppStart) > 6 ||
+            (s.log.length === 0 && v !== m.oppStart);
+        });
+        if (bad) {
+          oppsOf(m).forEach(function (o) { s.oppRemain[o.id] = m.oppStart; });
+          s.log = [];
+        }
+        return s;
+      }
       function restoreState(modeId, saved) {
         var m = MODES[modeId], s = freshState(m);
         if (!saved || typeof saved !== 'object') return s;
@@ -1301,7 +1328,7 @@
             return { kind: h.kind, id: h.id, n: clampInt(h.n, -m.totalCards, m.totalCards, 0) };
           }).filter(function (h) { return h.n !== 0; });
         }
-        return s;
+        return healState(modeId, s);
       }
       function loadSaved() {
         try {
@@ -1500,7 +1527,7 @@
       /* 按住「加一」连加：按下先加 1，停留 350ms 后每 130ms 再加 1，松手停。
          连加合并成一条记录，撤销一次全撤。 */
       function bindHoldAdd(btn, id, card) {
-        var timer = null, repeater = null, held = 0, suppressClick = false;
+        var timer = null, repeater = null, held = 0, suppressClick = false, lastPointerAdd = 0;
         function stop() {
           if (timer) { clearTimeout(timer); timer = null; }
           if (repeater) { clearInterval(repeater); repeater = null; }
@@ -1515,7 +1542,7 @@
         btn.addEventListener('pointerdown', function (e) {
           if (btn.disabled) return;
           e.preventDefault();
-          held = 0; suppressClick = true;
+          held = 0; suppressClick = true; lastPointerAdd = Date.now();
           addRank(id, 1, card); held = 1;
           timer = setTimeout(function () {
             repeater = setInterval(function () {
@@ -1529,7 +1556,12 @@
           btn.addEventListener(ev, stop);
         });
         btn.addEventListener('click', function (e) {
-          if (suppressClick) { e.preventDefault(); suppressClick = false; return; }
+          // 只吞 pointerdown 已加过、紧接着的那一次 click（700ms 内）；
+          // 超时或没走 pointerdown 的点击一律照常加，绝不永久吞点击
+          if (suppressClick && Date.now() - lastPointerAdd < 700) {
+            e.preventDefault(); suppressClick = false; return;
+          }
+          suppressClick = false;
           addRank(id, 1, card);
         });
         btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -1720,19 +1752,22 @@
         render();
       });
 
-      /* ---------- 重置：两段确认，只清当前模式 ---------- */
-      var resetArmed = false, resetTimer = null;
+      /* ---------- 重置：两段确认，只清当前模式 ----------
+         确认状态不设短超时（旧版 2.6 秒就取消，用户第二下没赶上以为重置没用）；
+         变红后一直等第二下，点了别处才取消。重置后重建面板并落盘，
+         无论存档多坏都恢复本模式起始张数。 */
+      var resetArmed = false;
       resetBtn.addEventListener('click', function () {
         if (!resetArmed) {
           resetArmed = true;
-          resetBtn.textContent = '确认重置本模式？';
+          resetBtn.textContent = '再点一次确认重置';
           resetBtn.classList.add('armed');
-          resetTimer = setTimeout(function () { disarmReset(); }, 2600);
           return;
         }
-        clearTimeout(resetTimer);
         states[current] = freshState(mode());
         disarmReset();
+        buildOpps();
+        buildGrid();
         render();
       });
       function disarmReset() {
@@ -1740,6 +1775,19 @@
         resetBtn.textContent = '重置本模式';
         resetBtn.classList.remove('armed');
       }
+      // 点了别处就取消重置确认
+      document.addEventListener('click', function (e) {
+        if (resetArmed && e.target !== resetBtn) disarmReset();
+      }, true);
+      // 分屏/切后台回来：自愈对不上的存档、重建面板刷新显示、取消残留的重置确认
+      function thaw() {
+        // 不取消重置确认：focus/pageshow 可能在用户正要第二下时触发，取消了就重置不了
+        Object.keys(states).forEach(function (id) { healState(id, states[id]); });
+        try { buildOpps(); buildGrid(); render(); } catch (e) { render(); }
+      }
+      window.addEventListener('pageshow', thaw);
+      window.addEventListener('focus', thaw);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) thaw(); });
 
       hlBtn.setAttribute('aria-pressed', highlight ? 'true' : 'false');
       grid.classList.toggle('hl-on', highlight);
