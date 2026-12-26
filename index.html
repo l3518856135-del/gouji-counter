@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-    <title>够级记牌器 · 六种模式</title>
+    <title>够级记牌器 · 七种模式</title>
     <style>
       :root {
         --bg: #f6f6f9;
@@ -784,7 +784,7 @@
         .minus1 { flex-basis: 20px; }
       }
 
-      /* ---------- 宁波斗地主：四家并排 + 地主按钮；六个模式标签收紧 ---------- */
+      /* ---------- 宁波斗地主：四家并排 + 地主按钮；七个模式标签收紧 ---------- */
       .landlord-btn {
         border: 1.5px solid var(--purple); background: var(--surface); color: var(--purple-deep);
         border-radius: 8px; min-height: 36px; padding: 0 10px;
@@ -794,7 +794,7 @@
       .landlord-btn .ll-short { display: none; }
       .opp.landlord { border-color: var(--purple); background: var(--purple-soft); }
       .opp.landlord .landlord-btn { background: var(--purple); color: var(--purple-ink); }
-      /* 竖屏长页：六个模式排两行（每行三个），名字不挤 */
+      /* 竖屏长页：七个模式排两行，名字不挤 */
       @media (max-width: 639px) and (min-height: 721px) {
         .mode-switch { flex-wrap: wrap; }
         .mode-btn { flex: 1 1 30%; }
@@ -831,7 +831,8 @@
         #opps[data-count="4"] .opp-rem-word, #opps[data-count="4"] .opp-unit { display: none; }
         #opps[data-count="4"] .quick button { font-size: min(10.5px, 2.7vw); }
         #opps[data-mode="ningbo"] .addback::after,
-        #opps[data-mode="paodekuai"] .addback::after { content: "加回+1"; }
+        #opps[data-mode="paodekuai"] .addback::after,
+        #opps[data-mode="paodekuai4"] .addback::after { content: "加回+1"; }
         .landlord-btn { grid-area: landlord; min-height: clamp(20px, 6vh, 28px); font-size: min(11px, 2.8vw); padding: 0 2px; }
         .landlord-btn .ll-full { display: none; }
         .landlord-btn .ll-short { display: inline; }
@@ -860,7 +861,8 @@
         #opps[data-count="4"] .opp-rem-word, #opps[data-count="4"] .opp-unit { display: none; }
         #opps[data-count="4"] .quick button { font-size: 12px; min-height: 32px; }
         #opps[data-mode="ningbo"] .addback::after,
-        #opps[data-mode="paodekuai"] .addback::after { content: "加回+1"; }
+        #opps[data-mode="paodekuai"] .addback::after,
+        #opps[data-mode="paodekuai4"] .addback::after { content: "加回+1"; }
         .landlord-btn { grid-area: landlord; min-height: 34px; font-size: 12.5px; padding: 0 4px; }
         .landlord-btn .ll-full { display: none; }
         .landlord-btn .ll-short { display: inline; }
@@ -882,7 +884,7 @@
         .topbar .pbtn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
         #hlBtn { flex: 1 1 0; }
       }
-      /* 平板竖屏六个模式名收一号 */
+      /* 平板竖屏七个模式名收一号 */
       @media (min-width: 720px) and (max-width: 949px) and (min-height: 721px) {
         .mode-btn .m-name { font-size: 12.5px; }
       }
@@ -910,6 +912,54 @@
       @media (max-width: 339px) and (max-height: 720px) {
         .mode-btn .m-name { font-size: 9px; }
       }
+
+      /* ---------- 四家跑得快：七个模式按钮 + 四家面板（无地主行） ---------- */
+      .mode-switch { max-width: 760px; }
+      .mode-btn { flex: 1 1 0; min-width: 0; }
+      .mode-btn .m-name, .mode-btn .m-sub { white-space: nowrap; }
+      .mode-btn .m-name { font-size: 14px; }
+      .mode-btn .m-sub { font-size: 11px; }
+      #opps[data-mode="paodekuai4"] .opp { grid-template-areas: "title addback" "quick quick"; }
+      @media (max-width: 639px) and (min-height: 721px) {
+        .mode-btn { flex: 1 1 23%; padding-left: 2px; padding-right: 2px; }
+        .mode-btn .m-sub { font-size: 9px; letter-spacing: -.04em; }
+        .mode-btn.recorded .has-record { display: none; }
+      }
+      @media (orientation: landscape) and (min-width: 640px) and (max-height: 720px) {
+        .wrap { grid-template-columns: minmax(0, 1.45fr) minmax(0, .8fr); }
+        .mode-btn .m-name { font-size: min(clamp(11px, 3.2vh, 14px), 1.62vw); }
+      }
+      @media (orientation: landscape) and (min-width: 640px) and (max-width: 799px) and (max-height: 720px) {
+        .mode-btn .m-name { font-size: min(11.5px, 1.62vw); }
+      }
+      @media (min-width: 640px) and (max-height: 280px) {
+        .mode-btn .m-name { font-size: min(12px, 1.62vw); }
+      }
+      @media (max-width: 639px) and (max-height: 720px) {
+        .mode-btn .m-name { font-size: min(clamp(10px, 3vh, 13px), 2.25vw); }
+      }
+      @media (max-width: 339px) and (max-height: 720px) {
+        .mode-btn .m-name { font-size: min(9px, 2.25vw); }
+      }
+      @media (min-width: 720px) and (min-height: 721px) {
+        .wrap { grid-template-columns: minmax(0, 1.45fr) minmax(0, .8fr); }
+        .mode-btn .m-name { font-size: min(14px, 1.72vw); }
+        .mode-btn .m-sub { font-size: min(11px, 1.35vw); }
+      }
+      @media (min-width: 540px) and (max-width: 719px) and (min-height: 721px),
+             (min-width: 400px) and (max-width: 539px) and (min-height: 1000px) {
+        .mode-btn .m-name { font-size: min(12.5px, 2.05vw); }
+      }
+      @media (orientation: landscape) and (min-width: 640px) and (max-height: 720px) {
+        .topbar { min-width: 0; }
+        .topbar .pbtn { min-width: 0; padding: 0 7px; font-size: clamp(12px, 3.5vh, 14px); overflow: hidden; text-overflow: ellipsis; }
+        #hlBtn { flex: 1 1 0; }
+      }
+      @media (min-width: 720px) and (min-height: 721px) {
+        .topbar { min-width: 0; }
+        .topbar .pbtn { min-width: 0; padding: 0 8px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+        #hlBtn { flex: 1 1 0; }
+      }
     </style>
   </head>
   <body class="locked">
@@ -918,7 +968,7 @@
     <div class="act-overlay" id="actOverlay">
       <div class="act-card">
         <h2>够级记牌器</h2>
-        <p class="act-sub">多乐四副 198 · 完整四副 216 · 六副带鹰 312 · 六副无鹰 306 · 跑得快 48 · 宁波斗地主 108<br />首次使用请输入卖家发给你的激活码</p>
+        <p class="act-sub">多乐四副 198 · 完整四副 216 · 六副带鹰 312 · 六副无鹰 306 · 跑得快 48 · 四家跑得快 48 · 宁波斗地主 108<br />首次使用请输入卖家发给你的激活码</p>
         <label for="actCode">激活码</label>
         <input id="actCode" type="text" placeholder="GJ-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" />
         <div class="act-err" id="actErr" role="alert"></div>
@@ -963,6 +1013,11 @@
         <button type="button" class="mode-btn" id="modePaodekuai" data-mode="paodekuai" aria-pressed="false">
           <span class="m-name">跑得快</span>
           <span class="m-sub">48 张 · 每人 16 张</span>
+          <span class="has-record">有记录</span>
+        </button>
+        <button type="button" class="mode-btn" id="modePaodekuai4" data-mode="paodekuai4" aria-pressed="false">
+          <span class="m-name">四家跑得快</span>
+          <span class="m-sub">48 张 · 每人 12 张</span>
           <span class="has-record">有记录</span>
         </button>
         <button type="button" class="mode-btn" id="modeNingbo" data-mode="ningbo" aria-pressed="false">
@@ -1010,7 +1065,7 @@
       <div class="notes">
         <div class="row"><span class="dot">◆</span><span id="specNote"><b>规格：</b>六副牌带鹰，去掉 18 张 3（3 只留 6 张），再加 6 张鹰，共 312 张，6 人每家 52 张。鹰、大王、小王、3 各 6 张，其余点位各 24 张。</span></div>
         <div class="row"><span class="dot">◆</span><span><b>记法：</b>建议横屏使用，三家并排一屏看全。对头出牌，先在上方点他那家的「减 N」扣掉张数，再在下方点位卡上记下出了什么牌：单张点「加一」（按住不放可连加），一次出多张直接点「+2 / +4 / +6 / +8」，比如开局队友送一串 3，点 3 卡片的「+6」一次记完；记错了用卡片下方的「减一纠错」、面板里的「加回 / 吃贡 +1 张」或顶部「撤销」改回来。不还贡的玩法开局先调张数：吃贡那家点「吃贡 +1」（可超过51/52），进贡那家点「减1」。</span></div>
-        <div class="row"><span class="dot">◆</span><span id="watchNote"><b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。六种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。</span></div>
+        <div class="row"><span class="dot">◆</span><span id="watchNote"><b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。七种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。</span></div>
       </div>
 
       <footer id="pageFooter">手动记牌 · 六副牌带鹰 / 共 312 张（鹰、大小王、3 各 6 张，其余每点 24 张）</footer>
@@ -1157,7 +1212,7 @@
             { id: 'sj', label: '小王', total: 4 }
           ].concat(pointRanks(16, true, { '4': 8, '3': 6 })),
           spec: '<b>规格：</b>多乐四副无鹰，共 198 张，6 人每家 33 张。六3八4：3 只留 6 张、4 只留 8 张；大王、小王各 4 张，其余点位各 16 张。',
-          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。六种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。七种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
           footer: '手动记牌 · 多乐四副 / 共 198 张（六3八4，大小王各 4 张，其余每点 16 张）'
         },
         four: {
@@ -1168,7 +1223,7 @@
             { id: 'sj', label: '小王', total: 4 }
           ].concat(pointRanks(16, true)),
           spec: '<b>规格：</b>完整四副无鹰，共 216 张，6 人每家 36 张。大王、小王各 4 张，其余点位（含 3）各 16 张。',
-          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。六种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。七种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
           footer: '手动记牌 · 完整四副 / 共 216 张（大小王各 4 张，其余每点 16 张）'
         },
         six: {
@@ -1180,7 +1235,7 @@
             { id: 'sj', label: '小王', total: 6 }
           ].concat(pointRanks(24, true, { '3': 6 })),
           spec: '<b>规格：</b>六副牌带鹰，去掉 18 张 3（3 只留 6 张），再加 6 张鹰，共 312 张，6 人每家 52 张。鹰、大王、小王、3 各 6 张，其余点位各 24 张。',
-          watch: '<b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。六种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+          watch: '<b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。七种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
           footer: '手动记牌 · 六副牌带鹰 / 共 312 张（鹰、大小王、3 各 6 张，其余每点 24 张）'
         },
         sixNoEagle: {
@@ -1191,7 +1246,7 @@
             { id: 'sj', label: '小王', total: 6 }
           ].concat(pointRanks(24, true, { '3': 6 })),
           spec: '<b>规格：</b>六副牌无鹰，去掉 18 张 3、只留 6 张 3（六3全4），共 306 张，6 人每家 51 张。大王、小王各 6 张，3 共 6 张，其余点位各 24 张。',
-          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。六种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+          watch: '<b>盯大牌：</b>王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。七种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
           footer: '手动记牌 · 六副牌无鹰 / 共 306 张（六3全4，大小王各 6 张，其余每点 24 张）'
         }
       };
@@ -1215,8 +1270,27 @@
         addbackLabel: '加回 +1 张',
         ranks: pointRanks(4, true, { '2': 1, 'A': 3 }),
         spec: '<b>规格：</b>跑得快共 48 张，3 人每家 16 张。去掉大小王、三张 2（只留黑桃 2）和一张黑桃 A；3–K 各 4 张，A 共 3 张，2 共 1 张。',
-        watch: '<b>盯大牌：</b>2 只有一张、A 只有三张，是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒。六种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+        watch: '<b>盯大牌：</b>2 只有一张、A 只有三张，是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒。七种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
         footer: '手动记牌 · 跑得快 / 共 48 张（3–K 各 4 张，A 共 3 张，2 共 1 张）'
+      };
+      // 四家跑得快：与三家跑得快同一副 48 张牌，4 人每家 12 张。
+      // 去大小王、三张 2（只留黑桃 2）、一张黑桃 A；3–K 各 4 张，A 共 3 张，2 共 1 张。
+      MODES.paodekuai4 = {
+        id: 'paodekuai4', name: '四家跑得快', title: '四家跑得快记牌器（48 张）',
+        totalCards: 48, oppStart: 12, oppMaxExtra: 0,
+        opps: [
+          { id: 'shang', label: '上家' },
+          { id: 'dui',   label: '对家' },
+          { id: 'xia',   label: '下家' },
+          { id: 'zi',    label: '自己' }
+        ],
+        oppTitle: '四家 · 剩余张数',
+        oppSubLabel: '四家剩余合计', oppSubNote: '',
+        addbackLabel: '加回 +1 张',
+        ranks: pointRanks(4, true, { '2': 1, 'A': 3 }),
+        spec: '<b>规格：</b>四家跑得快共 48 张，4 人每家 12 张。去掉大小王、三张 2（只留黑桃 2）和一张黑桃 A；3–K 各 4 张，A 共 3 张，2 共 1 张。',
+        watch: '<b>盯大牌：</b>2 只有一张、A 只有三张，是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒。七种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+        footer: '手动记牌 · 四家跑得快 / 共 48 张（4 人每家 12 张；3–K 各 4 张，A 共 3 张，2 共 1 张）'
       };
       // 宁波斗地主：两副牌共 108 张，4 人每人发 25 张，留 8 张底牌归地主（地主 33 张）。
       // 3–K、A、2 共 13 个点位各 8 张，大王、小王各 2 张，共 15 个点位卡。
@@ -1237,7 +1311,7 @@
           { id: 'sj', label: '小王', total: 2 }
         ].concat(pointRanks(8, true)),
         spec: '<b>规格：</b>宁波斗地主两副牌共 108 张，4 人每家发 25 张，留 8 张底牌。开局点地主那家的「设为地主 +8」，地主变 33 张；点错了再点一次取消，或直接点另一家换地主。3–K、A、2 各 8 张，大王、小王各 2 张。',
-        watch: '<b>盯大牌：</b>大小王各只有 2 张、2 共 8 张，是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒。六种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
+        watch: '<b>盯大牌：</b>大小王各只有 2 张、2 共 8 张，是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒。七种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。',
         footer: '手动记牌 · 宁波斗地主 / 共 108 张（4 人每家 25 张，底牌 8 张归地主共 33 张；3–2 各 8 张，大小王各 2 张）'
       };
       function oppsOf(m) { return m.opps || OPPS; }
@@ -1256,7 +1330,7 @@
         oppsOf(mode).forEach(function (o) { oppRemain[o.id] = mode.oppStart; });
         return { played: played, oppRemain: oppRemain, log: [], landlord: null };
       }
-      var states = { duole: freshState(MODES.duole), four: freshState(MODES.four), six: freshState(MODES.six), sixNoEagle: freshState(MODES.sixNoEagle), paodekuai: freshState(MODES.paodekuai), ningbo: freshState(MODES.ningbo) };
+      var states = { duole: freshState(MODES.duole), four: freshState(MODES.four), six: freshState(MODES.six), sixNoEagle: freshState(MODES.sixNoEagle), paodekuai: freshState(MODES.paodekuai), paodekuai4: freshState(MODES.paodekuai4), ningbo: freshState(MODES.ningbo) };
       var current = 'six';
       var highlight = true;
 
@@ -1341,6 +1415,7 @@
           states.six = restoreState('six', data.states && data.states.six);
           states.sixNoEagle = restoreState('sixNoEagle', data.states && data.states.sixNoEagle);
           states.paodekuai = restoreState('paodekuai', data.states && data.states.paodekuai);
+          states.paodekuai4 = restoreState('paodekuai4', data.states && data.states.paodekuai4);
           states.ningbo = restoreState('ningbo', data.states && data.states.ningbo);
           // 带鹰规格已由 306 张/每人 51 改为 312 张/每人 52：旧存档（无 v 字段）里的带鹰记录
           // 是按旧规格存的，直接恢复会显示每人 51。只重置带鹰模式，其余模式记录保留。
@@ -1389,6 +1464,7 @@
         six: document.getElementById('modeSix'),
         sixNoEagle: document.getElementById('modeSixNoEagle'),
         paodekuai: document.getElementById('modePaodekuai'),
+        paodekuai4: document.getElementById('modePaodekuai4'),
         ningbo: document.getElementById('modeNingbo')
       };
       var overlay = document.getElementById('switchOverlay');
@@ -1447,7 +1523,7 @@
         render();
       }
       function oppAddBack(id, n) {
-        var can = Math.min(n, oppCapFor(mode(), id) - (state().oppRemain[id] || 0)); // 够级 +6: 吃贡可超过起始张数；跑得快封顶 16；宁波斗地主只有地主封顶 33、其余 25
+        var can = Math.min(n, oppCapFor(mode(), id) - (state().oppRemain[id] || 0)); // 够级 +6: 吃贡可超过起始张数；三家跑得快封顶 16、四家跑得快封顶 12；宁波斗地主只有地主封顶 33、其余 25
         if (can <= 0) return;
         state().oppRemain[id] += can;
         pushLog({ kind: 'opp', id: id, n: can });
