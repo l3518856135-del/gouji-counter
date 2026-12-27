@@ -1342,20 +1342,22 @@
         if (isNaN(v)) return fallback;
         return Math.max(lo, Math.min(hi, v));
       }
-      // 存档自愈：一张牌都没记（played 全 0）时，任一家为 0 或偏离起始张数超过吃贡上限，
-      // 都是上一局残留的对不上存档（如三家全 0、点位却全 0），恢复起始张数并清日志。
-      // 开局吃贡调整（只差几张、无 0）和宁波地主 33 不受影响。
+      // 存档自愈：只修真正对不上的存档——一张牌都没记（played 全 0）且
+      // 三家全 0（上一局残留的坏存档），或无任何操作日志却偏离起始张数
+      // （正常操作每一步都进日志，无日志偏离只能是坏存档）。
+      // 只记对家剩余张数是合法用法：一家减到 0、偏离起始超过 6 张都正常，
+      // 锁屏回来绝不能把这种记录重置（2026-12-27 客户反馈锁屏被还原即此因）。
       function healState(modeId, s) {
         var m = MODES[modeId];
         if (!s || s.landlord) return s;
         var playedSum = 0;
         m.ranks.forEach(function (r) { playedSum += s.played[r.id] || 0; });
         if (playedSum !== 0) return s;
-        var bad = oppsOf(m).some(function (o) {
-          var v = s.oppRemain[o.id];
-          return v === 0 || Math.abs(v - m.oppStart) > 6 ||
-            (s.log.length === 0 && v !== m.oppStart);
-        });
+        var oo = oppsOf(m);
+        var allZero = oo.every(function (o) { return s.oppRemain[o.id] === 0; });
+        var bad = allZero || (s.log.length === 0 && oo.some(function (o) {
+          return s.oppRemain[o.id] !== m.oppStart;
+        }));
         if (bad) {
           oppsOf(m).forEach(function (o) { s.oppRemain[o.id] = m.oppStart; });
           s.log = [];
@@ -1404,31 +1406,78 @@
         }
         return healState(modeId, s);
       }
-      function loadSaved() {
+      // 存档带 savedAt 时间戳 + seq 序号：锁屏/切后台回来时先比对，
+      // 本机存档比内存新就采用存档，旧的内存快照（bfcache）绝不覆盖新记录；
+      // 内容没变时不重复写盘、不刷新时间戳，避免把旧状态伪装成新状态。
+      var memorySavedAt = 0, memorySeq = 0, lastSavedPayload = '';
+      function payloadOf() {
+        return JSON.stringify({ v: 2, states: states, current: current, highlight: highlight });
+      }
+      function applySaved(data) {
+        states.duole = restoreState('duole', data.states && data.states.duole);
+        states.four = restoreState('four', data.states && data.states.four);
+        states.six = restoreState('six', data.states && data.states.six);
+        states.sixNoEagle = restoreState('sixNoEagle', data.states && data.states.sixNoEagle);
+        states.paodekuai = restoreState('paodekuai', data.states && data.states.paodekuai);
+        states.paodekuai4 = restoreState('paodekuai4', data.states && data.states.paodekuai4);
+        states.ningbo = restoreState('ningbo', data.states && data.states.ningbo);
+        // 带鹰规格已由 306 张/每人 51 改为 312 张/每人 52：旧存档（无 v 字段）里的带鹰记录
+        // 是按旧规格存的，直接恢复会显示每人 51。只重置带鹰模式，其余模式记录保留。
+        if (data.v !== 2) states.six = freshState(MODES.six);
+        if (MODES[data.current]) current = data.current;
+        if (typeof data.highlight === 'boolean') highlight = data.highlight;
+        memorySavedAt = typeof data.savedAt === 'number' ? data.savedAt : 0;
+        memorySeq = typeof data.seq === 'number' ? data.seq : 0;
+        lastSavedPayload = payloadOf();
+      }
+      function readSaved() {
         try {
           var raw = window.localStorage.getItem(SAVE_KEY);
-          if (!raw) return;
+          if (!raw) return null;
           var data = JSON.parse(raw);
-          if (!data || typeof data !== 'object') return;
-          states.duole = restoreState('duole', data.states && data.states.duole);
-          states.four = restoreState('four', data.states && data.states.four);
-          states.six = restoreState('six', data.states && data.states.six);
-          states.sixNoEagle = restoreState('sixNoEagle', data.states && data.states.sixNoEagle);
-          states.paodekuai = restoreState('paodekuai', data.states && data.states.paodekuai);
-          states.paodekuai4 = restoreState('paodekuai4', data.states && data.states.paodekuai4);
-          states.ningbo = restoreState('ningbo', data.states && data.states.ningbo);
-          // 带鹰规格已由 306 张/每人 51 改为 312 张/每人 52：旧存档（无 v 字段）里的带鹰记录
-          // 是按旧规格存的，直接恢复会显示每人 51。只重置带鹰模式，其余模式记录保留。
-          if (data.v !== 2) states.six = freshState(MODES.six);
-          if (MODES[data.current]) current = data.current;
-          if (typeof data.highlight === 'boolean') highlight = data.highlight;
-        } catch (e) { /* 读取失败就用空白记录，不挡使用 */ }
+          return (data && typeof data === 'object') ? data : null;
+        } catch (e) { return null; }
       }
-      function saveNow() {
+      function loadSaved() {
+        var data = readSaved();
+        if (data) applySaved(data);
+      }
+      // 存档比内存新（锁屏期间另一实例写过、或本页是旧快照恢复）就采用存档；
+      // 返回是否采用了存档。时间戳相同再比 seq，旧版存档无时间戳视为最旧。
+      function syncFromStorage() {
+        var data = readSaved();
+        if (!data) return false;
+        var at = typeof data.savedAt === 'number' ? data.savedAt : 0;
+        var seq = typeof data.seq === 'number' ? data.seq : 0;
+        if (at > memorySavedAt || (at === memorySavedAt && seq > memorySeq)) {
+          applySaved(data);
+          return true;
+        }
+        return false;
+      }
+      function saveNow(forceFlush) {
         try {
+          var payload = payloadOf();
+          // 内存自上次保存后没改动、但本机存档已被更新的记录覆盖时，
+          // 采用存档而不是把旧内存写回去（锁屏强制落盘也不能冲掉新记录）。
+          if (payload === lastSavedPayload && syncFromStorage()) return;
+          if (payload === lastSavedPayload) {
+            if (!forceFlush) return;
+            // 锁屏/切后台时强制再写一遍同内容，催浏览器把存档落盘；
+            // 时间戳和 seq 不变，不会把旧状态伪装成新状态。
+            window.localStorage.setItem(SAVE_KEY, JSON.stringify({
+              v: 2, states: states, current: current, highlight: highlight,
+              savedAt: memorySavedAt, seq: memorySeq
+            }));
+            return;
+          }
+          memorySavedAt = Date.now();
+          memorySeq += 1;
           window.localStorage.setItem(SAVE_KEY, JSON.stringify({
-            v: 2, states: states, current: current, highlight: highlight
+            v: 2, states: states, current: current, highlight: highlight,
+            savedAt: memorySavedAt, seq: memorySeq
           }));
+          lastSavedPayload = payload;
         } catch (e) { /* 存不了时退化为本次打开期间记录 */ }
       }
       loadSaved();
@@ -1855,15 +1904,28 @@
       document.addEventListener('click', function (e) {
         if (resetArmed && e.target !== resetBtn) disarmReset();
       }, true);
-      // 分屏/切后台回来：自愈对不上的存档、重建面板刷新显示、取消残留的重置确认
+      // 分屏/锁屏/切后台回来：先与本机存档比对新旧（存档新就采用存档，
+      // 旧内存快照绝不覆盖新记录），再自愈真正对不上的存档、重建面板刷新显示。
       function thaw() {
         // 不取消重置确认：focus/pageshow 可能在用户正要第二下时触发，取消了就重置不了
+        syncFromStorage();
         Object.keys(states).forEach(function (id) { healState(id, states[id]); });
+        hlBtn.setAttribute('aria-pressed', highlight ? 'true' : 'false');
+        grid.classList.toggle('hl-on', highlight);
         try { buildOpps(); buildGrid(); render(); } catch (e) { render(); }
       }
       window.addEventListener('pageshow', thaw);
       window.addEventListener('focus', thaw);
-      document.addEventListener('visibilitychange', function () { if (!document.hidden) thaw(); });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) saveNow(true); else thaw();
+      });
+      // 锁屏/关页面前强制落盘，防浏览器没把最后几次记录写进存储就被系统杀掉
+      window.addEventListener('pagehide', function () { saveNow(true); });
+      window.addEventListener('beforeunload', function () { saveNow(true); });
+      // 另一个标签页改了记录时同步过来，不等锁屏回来才发现
+      window.addEventListener('storage', function (e) {
+        if (e.key === SAVE_KEY && syncFromStorage()) thaw();
+      });
 
       hlBtn.setAttribute('aria-pressed', highlight ? 'true' : 'false');
       grid.classList.toggle('hl-on', highlight);
