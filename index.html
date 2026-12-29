@@ -1382,6 +1382,76 @@
         .quick button { min-width: 0; padding: 0; }
         .addback { font-size: 12px; padding: 4px 8px; white-space: nowrap; }
       }
+
+      /* ---------- 2026-12-30 三排布局：上家/对家/下家各占一整排，减牌按钮再放大 ---------- */
+      .opps { grid-template-columns: 1fr !important; gap: 8px; }
+      .opp { width: 100%; box-sizing: border-box; }
+      .rotate-hint { display: none !important; }
+      @media (orientation: portrait) {
+        .wrap { gap: 6px; padding: 6px; }
+        .opps { gap: 8px; }
+        .opp { padding: 10px 8px 12px; display: block; }
+        .opp h3 { font-size: 20px; margin: 0 0 8px; text-align: left; }
+        .opp h3 b { font-size: 44px; line-height: 1; }
+        .quick { grid-template-columns: repeat(8, minmax(0,1fr)) !important; gap: 6px; }
+        .quick button { min-height: 88px; font-size: 19px; font-weight: 900; padding: 0; border-radius: 12px; }
+        .addback { min-height: 48px; font-size: 15px; padding: 8px 16px; margin-top: 8px; }
+        .landlord-btn { min-height: 52px; font-size: 16px; margin-top: 8px; }
+        .opp-batch { margin-top: 8px; }
+        .grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; }
+        .card { padding: 4px; gap: 3px; }
+        .card .rname, .card .played-n { font-size: 14px; }
+        .card .rem { display: none; }
+        .card .add1 { min-height: 32px; }
+        .card .quick-add button { min-height: 28px; font-size: 12px; }
+        .minus1 { flex: 1 1 100%; min-height: 52px; order: 3; }
+        .minus1::after { font-size: 17px; }
+        .card .quick-add { order: 4; }
+      }
+      @media (orientation: portrait) and (max-width: 399px) {
+        .quick button { min-height: 80px; font-size: 17px; }
+        .opp h3 b { font-size: 40px; }
+      }
+      @media (orientation: landscape) and (min-width: 640px) and (max-height: 720px) {
+        .wrap { grid-template-rows: 30px auto 1fr; overflow-y: auto; }
+        body { overflow: auto; }
+        .opps { gap: 5px; }
+        .opp { padding: 4px 10px 6px; display: grid; grid-template-columns: 170px 1fr auto; grid-template-areas: "title quick addback"; align-items: center; gap: 8px; }
+        .opp h3 { grid-area: title; font-size: 17px; margin: 0; }
+        .opp h3 b { font-size: 38px; line-height: 1; }
+        .quick { grid-area: quick; grid-template-columns: repeat(8, minmax(0,1fr)) !important; gap: 5px; }
+        #opps[data-count="4"] .quick { grid-template-columns: repeat(8, minmax(0,1fr)) !important; }
+        .quick button { min-height: 62px; font-size: 17px; font-weight: 900; }
+        .addback { grid-area: addback; min-height: 52px; font-size: 14px; padding: 6px 14px; }
+        .landlord-btn { min-height: 52px; }
+        .opp-batch { display: none; }
+        .grid { grid-template-columns: repeat(5, minmax(0,1fr)); }
+        .minus1 { min-height: 40px; padding: 4px 16px; }
+        .minus1::after { font-size: 15px; }
+      }
+      @media (min-width: 951px) and (min-height: 721px) {
+        .opp { padding: 12px 16px 14px; }
+        .opp h3 { font-size: 22px; } .opp h3 b { font-size: 52px; }
+        .quick { grid-template-columns: repeat(8, minmax(0,1fr)) !important; gap: 8px; }
+        .quick button { min-height: 84px; font-size: 20px; }
+        .minus1 { min-height: 48px; }
+      }
+
+      /* 三排修正：顶部不固定、整页滚动，牌区在三排下方下滑查看 */
+      @media (orientation: portrait) {
+        h1.title, .stats, .progress, .section-title { display: none !important; }
+        .opp-batch { display: none !important; }
+        .addback { font-size: 15px !important; }
+        .addback::after { content: none !important; }
+        body { overflow-y: auto; }
+        .wrap { height: auto; min-height: 100dvh; }
+      }
+      @media (orientation: landscape) and (min-width: 640px) and (max-height: 720px) {
+        body { overflow-y: auto !important; }
+        .wrap { height: auto; min-height: 100dvh; grid-template-rows: 30px auto auto; }
+        .grid { align-content: start; }
+        .card { min-height: 74px; }
+      }
     </style>
   </head>
   <body class="locked">
@@ -1486,7 +1556,7 @@
       <!-- 说明 -->
       <div class="notes">
         <div class="row"><span class="dot">◆</span><span id="specNote"><b>规格：</b>六副牌带鹰，去掉 18 张 3（3 只留 6 张），再加 6 张鹰，共 312 张，6 人每家 52 张。鹰、大王、小王、3 各 6 张，其余点位各 24 张。</span></div>
-        <div class="row"><span class="dot">◆</span><span><b>记法：</b>建议横屏使用，三家并排一屏看全。对头出牌，先在上方点他那家的「减 N」扣掉张数，再在下方点位卡上记下出了什么牌：单张点「加一」（按住不放可连加），一次出多张直接点「+2 / +4 / +6 / +8」，比如开局队友送一串 3，点 3 卡片的「+6」一次记完；记错了用卡片下方的「减一纠错」、面板里的「加回 / 吃贡 +1 张」或顶部「撤销」改回来。不还贡的玩法开局先调张数：吃贡那家点「吃贡 +1」（可超过51/52），进贡那家点「减1」。</span></div>
+        <div class="row"><span class="dot">◆</span><span><b>记法：</b>上家、对家、下家各占一排，点对应那排的减牌按钮。对头出牌，先在上方点他那家的「减 N」扣掉张数，再在下方点位卡上记下出了什么牌：单张点「加一」（按住不放可连加），一次出多张直接点「+2 / +4 / +6 / +8」，比如开局队友送一串 3，点 3 卡片的「+6」一次记完；记错了用卡片下方的「减一纠错」、面板里的「加回 / 吃贡 +1 张」或顶部「撤销」改回来。不还贡的玩法开局先调张数：吃贡那家点「吃贡 +1」（可超过51/52），进贡那家点「减1」。</span></div>
         <div class="row"><span class="dot">◆</span><span id="watchNote"><b>盯大牌：</b>鹰、王和 2 是胜负手；某个点位出完后，开着「高亮已出完的牌」它会变黄提醒，这个点位再也不用防了。七种模式的记录分开自动保存，来回切换不会互相覆盖；刷新或误关页面后重新打开会自动恢复，本局打完点「重置本模式」重记。</span></div>
       </div>
 
