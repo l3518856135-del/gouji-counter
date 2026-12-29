@@ -1043,6 +1043,258 @@
         .card .quick-add { order: 4; }
         .card .quick-add button { min-height: 44px; }
       }
+
+      /* ---------- 2026-12-30 UI再平衡：三家面板放大 / 点位卡缩小 / 减牌按钮放大 ---------- */
+      /* 基础竖屏长页 */
+      .opp { padding: 16px 16px 15px; }
+      .opp h3 { font-size: 19px; margin-bottom: 12px; }
+      .opp h3 b { font-size: 27px; }
+      .quick { gap: 8px; }
+      .quick button { min-height: 54px; font-size: 17px; font-weight: 700; border-radius: 9px; }
+      .opp-batch .confirm, .ninput { min-height: 48px; font-size: 16px; }
+      .addback { font-size: 14.5px; padding: 8px 6px; }
+      .landlord-btn { min-height: 46px; font-size: 15.5px; }
+      .card { padding: 8px 8px 8px; gap: 5px; }
+      .card .rname { font-size: 16px; }
+      .card .played-n { font-size: 15px; }
+      .card .rem { font-size: 11px; }
+      .gbtn { min-height: 36px; font-size: 13.5px; }
+      .card .quick-add button { min-height: 36px; font-size: 13px; }
+      .minus1 { min-height: 40px; padding: 8px 12px; font-size: 14px; font-weight: 700;
+        background: var(--surface-2); border-radius: 8px; text-decoration: none; color: var(--ink); }
+      /* 手机横屏一屏 */
+      @media (orientation: landscape) and (min-width: 640px) and (max-height: 720px) {
+        .opp { padding: 5px 9px 6px; gap: 4px 6px; }
+        .opp h3 { font-size: clamp(15px, 4.4vh, 18px); }
+        .opp h3 b { font-size: clamp(21px, 6.2vh, 27px); }
+        .quick button { min-height: clamp(34px, 10vh, 44px); font-size: clamp(14.5px, 4.4vh, 18px); font-weight: 700; }
+        .addback { font-size: clamp(13px, 4vh, 16px); padding: 5px 12px; min-height: clamp(30px, 8.6vh, 38px); }
+        .landlord-btn { min-height: clamp(30px, 8.6vh, 38px); font-size: clamp(13px, 4vh, 16px); }
+        .card { padding: 2px 6px; gap: 1px 4px; }
+        .card .rname, .card .played-n,
+        .grid:has(> .card:nth-child(16)) .card .rname,
+        .grid:has(> .card:nth-child(16)) .card .played-n,
+        .wrap:has(#opps[data-count="4"]) .card .rname,
+        .wrap:has(#opps[data-count="4"]) .card .played-n { font-size: clamp(15.5px, 4.6vh, 19.5px); }
+        .card .rem { font-size: clamp(10.5px, 3.2vh, 13px); }
+        .card .add1, .grid:has(> .card:nth-child(16)) .card .add1,
+        .wrap:has(#opps[data-count="4"]) .card .add1 { flex-basis: clamp(48px, 13vh, 60px); min-height: clamp(27px, 7.8vh, 35px); }
+        .card .add1::after { font-size: clamp(12.5px, 3.8vh, 15px); }
+        .card .quick-add button, .grid:has(> .card:nth-child(16)) .card .quick-add button,
+        .wrap:has(#opps[data-count="4"]) .card .quick-add button { min-height: clamp(27px, 7.8vh, 35px); font-size: clamp(13px, 4vh, 16px); }
+        .minus1 { min-height: clamp(27px, 7.8vh, 35px); padding: 4px 12px; display: flex; align-items: center; }
+        .minus1::after { font-size: clamp(12.5px, 3.8vh, 15px); font-weight: 800; }
+      }
+      @media (orientation: landscape) and (min-width: 640px) and (max-width: 799px) and (max-height: 720px) {
+        .opp h3 { font-size: 13.5px; } .opp h3 b { font-size: 19px; }
+        .quick button { min-height: 32px; font-size: 13px; }
+        .card .rname, .card .played-n { font-size: 15px; }
+        .card .add1 { flex-basis: 44px; min-height: 26px; }
+        .card .quick-add button { min-height: 26px; font-size: 12.5px; }
+        .minus1 { min-height: 26px; padding: 3px 9px; }
+      }
+      @media (min-width: 640px) and (max-height: 280px) {
+        .opp h3 { font-size: 13.5px; } .opp h3 b { font-size: 18px; }
+        .quick button { min-height: 28px; font-size: 13.5px; }
+        .landlord-btn { min-height: 26px; }
+        .card .rname, .card .played-n { font-size: 13.5px; }
+        .card .add1 { flex-basis: 40px; min-height: 24px; }
+        .card .quick-add button { min-height: 24px; font-size: 12px; }
+        .minus1 { flex-basis: clamp(30px, 4vw, 40px); min-height: 24px; }
+        .minus1::after { font-size: 12.5px; }
+      }
+      /* 窄窗分屏 */
+      @media (max-width: 639px) and (max-height: 720px) {
+        .opp { padding: 4px 5px 5px; }
+        .opp h3 { font-size: min(clamp(12px, 3.6vh, 15px), 3.2vw); }
+        .opp h3 b { font-size: min(clamp(19px, 5.6vh, 24px), 5vw); }
+        .quick button { min-height: clamp(30px, 8.8vh, 40px); font-size: min(clamp(13px, 4vh, 16.5px), 3.8vw); font-weight: 700; }
+        .addback { min-height: clamp(28px, 8vh, 36px); display: flex; align-items: center; padding: 3px 6px; }
+        .addback::after { font-size: min(clamp(11px, 3.4vh, 14px), 3vw); }
+        .landlord-btn { min-height: clamp(28px, 8vh, 36px); font-size: min(12.5px, 3.2vw); }
+        .card { padding: 2px; gap: 2px; }
+        .card .rname, .card .played-n { font-size: min(clamp(13.5px, 4vh, 16.5px), 3.5vw); }
+        .card .add1 { flex-basis: min(clamp(30px, 8.6vh, 40px), 7.8vw); min-height: clamp(23px, 6.6vh, 31px); }
+        .card .add1::after { font-size: min(clamp(11px, 3.3vh, 13.5px), 3vw); }
+        .card .quick-add button { min-height: clamp(26px, 7.6vh, 35px); font-size: clamp(11px, 2.7vw, 15px); }
+        .minus1 { flex-basis: clamp(32px, 9vw, 44px); min-height: clamp(26px, 7.6vh, 35px); }
+        .minus1::after { font-size: clamp(13px, 3.8vw, 17px); }
+        .card .done-badge { right: calc(clamp(32px, 9vw, 44px) + 5px); }
+      }
+      @media (max-width: 339px) and (max-height: 720px) {
+        .quick button { min-height: 27px; font-size: 11px; }
+        .opp h3 b { font-size: 17px; }
+        .card .add1 { min-height: 22px; }
+        .card .quick-add button { min-height: 24px; }
+        .minus1 { flex-basis: 26px; min-height: 24px; }
+      }
+      /* 平板/折叠/桌面大屏 */
+      @media (min-width: 720px) and (min-height: 721px) {
+        .opp { padding: 13px 16px 15px; gap: 10px; }
+        .opp h3 { font-size: 19px; } .opp h3 b { font-size: 29px; }
+        .quick button { min-height: 54px; font-size: 17px; font-weight: 700; }
+        .addback { font-size: 15px; padding: 9px 15px; min-height: 44px; display: flex; align-items: center; }
+        .landlord-btn { min-height: 48px; font-size: 16px; }
+        .card { padding: 7px 10px; gap: 4px 7px; }
+        .card .rname, .card .played-n { font-size: 17px; }
+        .card .rem { font-size: 12px; }
+        .card .add1 { flex-basis: 60px; min-height: 38px; }
+        .card .add1::after { font-size: 14px; }
+        .card .quick-add button { min-height: 38px; font-size: 14.5px; }
+        .minus1 { top: 7px; right: 78px; min-height: 38px; padding: 7px 14px; display: flex; align-items: center; }
+        .minus1::after { font-size: 14px; font-weight: 800; }
+      }
+      /* 平板分屏半窗 */
+      @media (min-width: 540px) and (max-width: 719px) and (min-height: 721px),
+             (min-width: 400px) and (max-width: 539px) and (min-height: 1000px) {
+        .opp { padding: 9px 10px 10px; }
+        .opp h3 { font-size: 15px; } .opp h3 b { font-size: 23px; }
+        .quick button { min-height: 46px; font-size: 15px; font-weight: 700; }
+        .addback { min-height: 40px; display: flex; align-items: center; padding: 5px 10px; }
+        .landlord-btn { min-height: 42px; font-size: 14px; }
+        .card { padding: 5px 7px; gap: 4px; }
+        .card .rname, .card .played-n { font-size: 14.5px; }
+        .card .add1 { flex-basis: 50px; min-height: 34px; }
+        .card .quick-add button { min-height: 34px; font-size: 13px; }
+        .minus1 { top: 5px; right: 62px; min-height: 34px; padding: 5px 11px; display: flex; align-items: center; }
+        .minus1::after { font-size: 13px; font-weight: 800; }
+      }
+      /* 平板悬浮窗窄高竖窗 */
+      @media (orientation: portrait) and (min-width: 400px) and (max-width: 950px) and (min-height: 721px) and (max-aspect-ratio: 4/5) {
+        .opp { padding: 9px 10px 10px; }
+        .opp h3 { font-size: clamp(16px, 3vw, 20px); }
+        .opp h3 b { font-size: clamp(24px, 4.6vw, 32px); }
+        .quick button { min-height: 56px; font-size: clamp(16px, 3vw, 20px); font-weight: 700; }
+        .addback { min-height: 50px; font-size: clamp(14px, 2.7vw, 17px); padding: 6px 14px; }
+        .landlord-btn { min-height: 50px; font-size: 16px; }
+        .card { padding: 5px 8px; gap: 4px 6px; }
+        .card .rname { font-size: clamp(18px, 3.8vw, 25px); }
+        .card .played-n { font-size: clamp(17px, 3.5vw, 23px); }
+        .card .rem { font-size: clamp(11.5px, 2.2vw, 15px); }
+        .card .add1 { flex-basis: 72px; min-height: 42px; }
+        .card .add1::after { font-size: clamp(14px, 2.7vw, 17px); }
+        .card .quick-add button { min-height: 40px; font-size: clamp(14px, 2.7vw, 17px); }
+        .minus1 { top: 5px; right: 88px; min-height: 42px; padding: 8px 15px; display: flex; align-items: center; }
+        .minus1::after { font-size: 15px; font-weight: 800; }
+      }
+      @media (orientation: portrait) and (min-width: 400px) and (max-width: 720px) and (min-height: 721px) and (max-aspect-ratio: 4/5) {
+        .grid { grid-auto-rows: minmax(112px, auto); }
+        .card .rname { font-size: 18px; } .card .played-n { font-size: 16.5px; }
+        .card .add1 { min-height: 42px; }
+        .minus1 { position: static; flex: 0 0 60px; min-height: 42px; }
+        .card .quick-add button { min-height: 38px; }
+      }
+      @media (orientation: portrait) and (min-width: 400px) and (max-width: 560px) and (min-height: 721px) and (max-aspect-ratio: 4/5) {
+        .opp h3 { font-size: 14.5px; } .opp h3 b { font-size: 22px; }
+        .quick button { min-height: 50px; font-size: 15.5px; }
+        .addback { min-height: 44px; }
+      }
+
+      /* 修正：减一/吃贡缩写恢复（::after 显示，原文字隐藏），竖屏三家减牌改4列 */
+      .quick { grid-template-columns: repeat(4, 1fr); }
+      .card { gap: 4px; }
+      .gbtn { min-height: 34px; }
+      .card .quick-add button { min-height: 33px; }
+      .minus1 { min-height: 36px; }
+      @media (orientation: landscape) and (min-width: 640px) and (max-height: 720px) {
+        .minus1 { font-size: 0; }
+        .opp h3 { white-space: nowrap; overflow: hidden; }
+      }
+      @media (max-width: 639px) and (max-height: 720px) {
+        .minus1 { font-size: 0; }
+      }
+      @media (min-width: 720px) and (min-height: 721px) {
+        .minus1 { font-size: 0; }
+      }
+      @media (min-width: 540px) and (max-width: 719px) and (min-height: 721px),
+             (min-width: 400px) and (max-width: 539px) and (min-height: 1000px) {
+        .minus1 { font-size: 0; }
+        .addback { font-size: 0; }
+      }
+      @media (orientation: portrait) and (min-width: 400px) and (max-width: 950px) and (min-height: 721px) and (max-aspect-ratio: 4/5) {
+        .minus1 { font-size: 0; }
+      }
+      @media (orientation: portrait) and (min-width: 400px) and (max-width: 720px) and (min-height: 721px) and (max-aspect-ratio: 4/5) {
+        .addback { font-size: 0; }
+        .addback::after { content: "吃贡+1"; font-size: 13px; }
+        #opps[data-mode="ningbo"] .addback::after, #opps[data-mode="paodekuai"] .addback::after, #opps[data-mode="paodekuai4"] .addback::after { content: "加回+1"; }
+        .opp h3 { white-space: nowrap; overflow: hidden; }
+      }
+
+      /* 修正2：基础规则只作用竖屏长页，横屏/分屏恢复原列数 */
+      .quick { grid-template-columns: repeat(3, 1fr); }
+      @media (max-width: 639px) and (min-height: 721px) {
+        .quick { grid-template-columns: repeat(4, 1fr); }
+      }
+      @media (orientation: landscape) and (min-width: 640px) and (max-height: 720px) {
+        .quick { grid-template-columns: repeat(8, 1fr); }
+        #opps[data-count="4"] .quick { grid-template-columns: repeat(4, minmax(0,1fr)); }
+        .card .quick-add button { min-height: clamp(27px, 7.8vh, 35px); }
+        .minus1 { min-height: clamp(27px, 7.8vh, 35px); }
+      }
+      @media (max-width: 639px) and (max-height: 720px) {
+        .quick { grid-template-columns: repeat(4, minmax(0,1fr)); }
+        .card .quick-add button { min-height: clamp(26px, 7.6vh, 35px); }
+        .minus1 { min-height: clamp(26px, 7.6vh, 35px); }
+        .opp h3 { font-size: min(clamp(11px, 3.3vh, 14px), 2.9vw); }
+        .opp h3 b { font-size: min(clamp(18px, 5.2vh, 22px), 4.6vw); }
+      }
+      @media (min-width: 720px) and (min-height: 721px) {
+        .quick { grid-template-columns: repeat(8, 1fr); }
+        #opps[data-count="4"] .quick { grid-template-columns: repeat(4, minmax(0,1fr)); }
+        .card .quick-add button { min-height: 38px; }
+        .minus1 { min-height: 38px; }
+      }
+      @media (min-width: 540px) and (max-width: 719px) and (min-height: 721px),
+             (min-width: 400px) and (max-width: 539px) and (min-height: 1000px) {
+        .quick { grid-template-columns: repeat(4, minmax(0,1fr)); }
+        .card .quick-add button { min-height: 34px; }
+        .minus1 { min-height: 34px; }
+      }
+      @media (orientation: portrait) and (min-width: 400px) and (max-width: 950px) and (min-height: 721px) and (max-aspect-ratio: 4/5) {
+        .quick { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; }
+        .quick button { white-space: nowrap; padding: 0 1px; }
+        .card .quick-add button { min-height: 40px; }
+        .minus1 { min-height: 42px; }
+      }
+      @media (orientation: portrait) and (min-width: 400px) and (max-width: 720px) and (min-height: 721px) and (max-aspect-ratio: 4/5) {
+        .opp { padding: 7px 6px 8px; }
+        .opp h3 { font-size: 13px; }
+        .opp h3 b { font-size: 20px; }
+        .quick button { font-size: 14px; min-height: 48px; }
+        .addback { padding: 4px 7px; }
+        .card .quick-add button { min-height: 38px; }
+      }
+
+      /* 修正3：窄窗分屏防裁切 */
+      @media (max-width: 639px) and (max-height: 720px) {
+        .opp { padding: 3px 4px 4px; gap: 2px 3px; }
+        .quick { gap: 3px; min-width: 0; }
+        .quick button { min-width: 0; overflow: hidden; white-space: nowrap; padding: 0;
+          min-height: clamp(27px, 7.4vh, 34px); font-size: min(clamp(12px, 3.6vh, 15px), 3.4vw); }
+        .addback { font-size: 0; min-height: clamp(24px, 6.6vh, 31px); padding: 2px 5px; }
+        .addback::after { font-size: min(clamp(10.5px, 3.1vh, 13px), 2.8vw); }
+        .landlord-btn { min-height: clamp(24px, 6.6vh, 31px); }
+        .card { padding: 1px 2px; gap: 1px 2px; }
+        .card .rname, .card .played-n { font-size: min(clamp(13px, 3.8vh, 15.5px), 3.3vw); }
+        .card .add1 { min-height: clamp(21px, 6vh, 28px); }
+        .card .quick-add button { min-height: clamp(24px, 6.8vh, 31px); }
+        .minus1 { min-height: clamp(24px, 6.8vh, 31px); }
+      }
+
+      @media (max-width: 639px) and (max-height: 720px) {
+        .opp-rem-word, .opp-unit { display: none; }
+        .opp h3 { overflow: hidden; min-width: 0; }
+        .card .quick-add { flex: 1 1 0; min-width: 0; }
+        .minus1 { flex: 0 0 30px; }
+        .card .done-badge { right: 35px; }
+      }
+
+      @media (max-width: 639px) and (max-height: 720px) {
+        .card::before { content: ""; order: 5; flex-basis: 100%; height: 0; }
+        .card .quick-add { order: 6; flex: 1 1 0; }
+        .minus1 { order: 7; flex: 0 0 34px; min-width: 34px; }
+      }
     </style>
   </head>
   <body class="locked">
