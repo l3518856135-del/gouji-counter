@@ -1026,6 +1026,23 @@
         .minus1 { position: static; order: 3; flex: 0 0 52px; min-height: 50px; padding: 0; display: flex; align-items: center; justify-content: center; }
         .card .quick-add { order: 4; }
       }
+      @media (orientation: portrait) and (min-width: 561px) and (max-width: 720px) and (min-height: 721px) and (max-aspect-ratio: 4/5) {
+        body { overflow-y: auto; }
+        .wrap { height: auto; min-height: 100dvh; grid-template-rows: auto 46px auto auto; }
+        .grid { grid-auto-rows: minmax(132px, auto); }
+        .opp h3 { font-size: 15px; }
+        .opp-rem-word, .opp-unit { display: none; }
+        .addback { font-size: 0; padding: 4px 10px; }
+        .addback::after { content: "吃贡+1"; font-size: 14px; }
+        #opps[data-mode="ningbo"] .addback::after, #opps[data-mode="paodekuai"] .addback::after, #opps[data-mode="paodekuai4"] .addback::after { content: "加回+1"; }
+        .card .rname { font-size: 24px; }
+        .card .played-n { font-size: 22px; }
+        .card .rem { display: none; }
+        .card .add1 { flex: 1 1 70px; order: 2; min-height: 44px; }
+        .minus1 { position: static; order: 3; flex: 0 0 56px; min-height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
+        .card .quick-add { order: 4; }
+        .card .quick-add button { min-height: 44px; }
+      }
     </style>
   </head>
   <body class="locked">
