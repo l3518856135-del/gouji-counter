@@ -1295,6 +1295,93 @@
         .card .quick-add { order: 6; flex: 1 1 0; }
         .minus1 { order: 7; flex: 0 0 34px; min-width: 34px; }
       }
+      /* ---------- 2026-12-30 大改版：三家面板占顶部四成 / 点位格压紧 / 减一橙色大块 ---------- */
+      .opp { border: 2.5px solid var(--purple); background: var(--purple-soft); border-radius: 14px; }
+      .opp h3 { font-weight: 900; }
+      .opp h3 b { color: var(--purple-deep); font-weight: 900; }
+      .quick button { font-weight: 900; border-radius: 10px; }
+      .minus1 { background: #f97316 !important; color: #fff !important; font-weight: 900; border-radius: 8px; }
+      .minus1::after { color: #fff; font-weight: 900; }
+      /* 竖屏/悬浮窗 400-950 */
+      @media (orientation: portrait) and (min-width: 400px) and (max-width: 950px) and (min-height: 721px) {
+        .wrap { gap: 5px; padding: 5px; }
+        .mode-btn { min-height: 38px; }
+        .pbtn { min-height: 38px; }
+        .opps { gap: 5px; }
+        .opp { padding: 8px 6px; }
+        .opp h3 { font-size: 17px; margin-bottom: 6px; }
+        .opp h3 b { font-size: 42px; line-height: 1; }
+        .quick { grid-template-columns: repeat(4,1fr); gap: 5px; }
+        .quick button { min-height: 62px; font-size: 16px; }
+        .addback { min-height: 40px; }
+        .grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; grid-auto-rows: auto; }
+        .card { padding: 4px; gap: 3px; }
+        .card .rname { font-size: 14px; }
+        .card .played-n { font-size: 14px; }
+        .card .rem { display: none; }
+        .card .add1 { flex: 1 1 auto; min-height: 30px; }
+        .card .add1::after { font-size: 12px; }
+        .card .quick-add { gap: 3px; }
+        .card .quick-add button { min-height: 26px; font-size: 11.5px; }
+        .minus1 { position: static; flex: 0 0 44px; min-height: 36px; display:flex; align-items:center; justify-content:center; padding:0; }
+        .minus1::after { font-size: 13px; }
+      }
+      /* 横屏一屏 */
+      @media (orientation: landscape) and (min-width: 640px) and (max-height: 720px) {
+        .wrap { gap: 4px; padding: 4px 6px; }
+        .opp { padding: 5px 9px 7px; }
+        .opp h3 { font-size: 17px; }
+        .opp h3 b { font-size: 40px; line-height: 1; }
+        .quick { grid-template-columns: repeat(8,1fr); gap: 4px; }
+        #opps[data-count="4"] .quick { grid-template-columns: repeat(4,1fr); }
+        .quick button { min-height: 54px; font-size: 15px; }
+        .addback { min-height: 40px; }
+        .landlord-btn { min-height: 36px; }
+        .grid { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; }
+        .grid:has(> .card:nth-child(16)) { grid-template-columns: repeat(5, minmax(0,1fr)); }
+        .card { padding: 2px 5px; gap: 1px 4px; }
+        .card .rname, .card .played-n { font-size: 14px; }
+        .card .rem { font-size: 10px; }
+        .card .add1 { flex-basis: 46px; min-height: 26px; }
+        .card .add1::after { font-size: 12px; }
+        .card .quick-add button { min-height: 26px; font-size: 12px; }
+        .minus1 { min-height: 32px; padding: 2px 10px; }
+        .minus1::after { font-size: 13px; }
+      }
+      /* 大屏平板/桌面 */
+      @media (min-width: 951px) and (min-height: 721px) {
+        .opp h3 { font-size: 20px; } .opp h3 b { font-size: 48px; }
+        .quick button { min-height: 64px; font-size: 18px; }
+        .grid { grid-template-columns: repeat(5, minmax(0,1fr)); }
+        .card .rname, .card .played-n { font-size: 15px; }
+        .card .quick-add button { min-height: 30px; }
+        .minus1 { min-height: 38px; }
+      }
+      /* 大改版修正：数字不裁切，减牌按钮做最大 */
+      .opp h3 { overflow: visible; white-space: nowrap; }
+      .minus1 { background: #ea580c !important; }
+      @media (orientation: portrait) and (min-width: 400px) and (max-width: 950px) and (min-height: 721px) {
+        .opp h3 { font-size: 15px; } .opp h3 b { font-size: 36px; }
+        .addback { font-size: 0; padding: 4px 8px; min-height: 36px; }
+        .addback::after { content: "吃贡+1"; font-size: 12px; }
+        #opps[data-mode="ningbo"] .addback::after,#opps[data-mode="paodekuai"] .addback::after,#opps[data-mode="paodekuai4"] .addback::after{content:"加回+1";}
+        .quick button { min-height: 72px; font-size: 17px; }
+        .minus1 { flex: 1 1 100%; min-height: 44px; order: 3; }
+        .minus1::after { font-size: 15px; }
+        .card .quick-add { order: 4; }
+      }
+      @media (orientation: landscape) and (min-width: 640px) and (max-height: 720px) {
+        .opp h3 { font-size: 15px; } .opp h3 b { font-size: 36px; }
+        .quick button { min-height: 58px; font-size: 16px; }
+        .minus1 { min-height: 36px; padding: 2px 14px; }
+        .minus1::after { font-size: 14px; }
+      }
+      .minus1:disabled { opacity: .45; }
+      @media (orientation: landscape) and (min-width: 640px) and (max-height: 720px) {
+        .opp { min-width: 0; overflow: hidden; }
+        .quick button { min-width: 0; padding: 0; }
+        .addback { font-size: 12px; padding: 4px 8px; white-space: nowrap; }
+      }
     </style>
   </head>
   <body class="locked">
